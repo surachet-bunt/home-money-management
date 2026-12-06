@@ -520,9 +520,10 @@ return {
     previous,
     label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
 };
-} // <-- เพิ่มปีกกานี้ เพื่อปิด getReportPeriods()
+} // ปิดฟังก์ชัน getReportPeriods()
 
 function summarizeTransactions(transactions) {
+
             return transactions.reduce((summary, item) => {
                 const amount = Number(item.amount);
                 const safeAmount = Number.isFinite(amount) ? amount : 0;
