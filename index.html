@@ -506,6 +506,7 @@
             }
 
             // รายงานรายเดือน
+// รายงานรายเดือน
 const month = Number(selectedMonth);
 const current = getMonthPeriod(year, month);
 
@@ -519,8 +520,9 @@ return {
     previous,
     label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
 };
+} // <-- เพิ่มปีกกานี้ เพื่อปิด getReportPeriods()
 
-        function summarizeTransactions(transactions) {
+function summarizeTransactions(transactions) {
             return transactions.reduce((summary, item) => {
                 const amount = Number(item.amount);
                 const safeAmount = Number.isFinite(amount) ? amount : 0;
