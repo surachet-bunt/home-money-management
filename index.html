@@ -38,164 +38,164 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-       /* จอคอมพิวเตอร์: ฟอร์มซ้าย รายงานขวา ใช้พื้นที่ในหน้าจอ */
-@media (min-width: 1024px) and (min-height: 700px) {
-    html,
-    body {
-        width: 100%;
-        height: 100%;
-    }
 
-    body {
-        align-items: stretch;
-        justify-content: flex-start;
-        height: 100dvh;
-        min-height: 0;
-        overflow: hidden;
-        padding: 12px !important;
-    }
+        /* จอคอมพิวเตอร์: ฟอร์มซ้าย รายงานขวา ใช้พื้นที่ในหน้าจอ */
+        @media (min-width: 1024px) and (min-height: 700px) {
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+            }
 
-    /* แบ่งหน้าเป็น Header, สรุปยอด และพื้นที่ทำงาน */
-    #app-container:not(.hidden) {
-        display: grid;
-        grid-template-rows: auto auto minmax(0, 1fr);
-        gap: 10px;
-        width: 100%;
-        max-width: 1500px;
-        height: calc(100dvh - 24px);
-        margin: 0 auto;
-        overflow: hidden;
-    }
+            body {
+                align-items: stretch;
+                justify-content: flex-start;
+                height: 100dvh;
+                min-height: 0;
+                overflow: hidden;
+                padding: 12px !important;
+            }
 
-    #app-container:not(.hidden) > * {
-        margin-top: 0;
-    }
+            /* แบ่งหน้าเป็น Header, สรุปยอด และพื้นที่ทำงาน */
+            #app-container:not(.hidden) {
+                display: grid;
+                grid-template-rows: auto auto minmax(0, 1fr);
+                gap: 10px;
+                width: 100%;
+                max-width: 1500px;
+                height: calc(100dvh - 24px);
+                margin: 0 auto;
+                overflow: hidden;
+            }
 
-    #app-container > header {
-        padding: 12px 18px;
-    }
+            #app-container:not(.hidden) > * {
+                margin-top: 0;
+            }
 
-    /* ย่อแถบสรุปยอด */
-    #app-container > section[aria-labelledby="report-heading"] > div:first-child {
-        margin-bottom: 6px;
-    }
+            #app-container > header {
+                padding: 12px 18px;
+            }
 
-    #app-container > section[aria-labelledby="report-heading"] .grid {
-        gap: 10px;
-    }
+            /* ย่อแถบสรุปยอด */
+            #app-container > section[aria-labelledby="report-heading"] > div:first-child {
+                margin-bottom: 6px;
+            }
 
-    #app-container > section[aria-labelledby="report-heading"] .grid > div {
-        padding: 12px 16px;
-    }
+            #app-container > section[aria-labelledby="report-heading"] .grid {
+                gap: 10px;
+            }
 
-    #app-container > section[aria-labelledby="report-heading"] .grid h3 {
-        margin-top: 4px;
-        font-size: 20px;
-    }
+            #app-container > section[aria-labelledby="report-heading"] .grid > div {
+                padding: 12px 16px;
+            }
 
-    /* พื้นที่ทำงาน: ฟอร์มซ้ายและแผงรายงานขวา */
-    #app-container > div.grid {
-        display: grid;
-        grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.65fr);
-        grid-template-rows: minmax(0, 1fr);
-        gap: 12px;
-        min-height: 0;
-        height: 100%;
-    }
+            #app-container > section[aria-labelledby="report-heading"] .grid h3 {
+                margin-top: 4px;
+                font-size: 20px;
+            }
 
-    /* ฟอร์มอยู่คอลัมน์ซ้าย */
-    #app-container > div.grid > section {
-        grid-column: 1 / 2;
-        grid-row: 1;
-        min-width: 0;
-        min-height: 0;
-        overflow-y: auto;
-        padding: 16px;
-    }
+            /* พื้นที่ทำงาน: ฟอร์มซ้ายและแผงรายงานขวา */
+            #app-container > div.grid {
+                display: grid;
+                grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.65fr);
+                grid-template-rows: minmax(0, 1fr);
+                gap: 12px;
+                min-height: 0;
+                height: 100%;
+            }
 
-    /* บังคับแผงกราฟและประวัติให้อยู่คอลัมน์ขวา
-       และยกเลิก span 2 คอลัมน์จาก lg:col-span-2 */
-    #app-container > div.grid > div {
-        grid-column: 2 / 3 !important;
-        grid-row: 1;
-        display: grid;
-        grid-template-rows: minmax(170px, 0.75fr) minmax(0, 1.25fr);
-        gap: 12px;
-        min-width: 0;
-        min-height: 0;
-        height: 100%;
-    }
+            /* ฟอร์มอยู่คอลัมน์ซ้าย */
+            #app-container > div.grid > section {
+                grid-column: 1 / 2;
+                grid-row: 1;
+                min-width: 0;
+                min-height: 0;
+                overflow-y: auto;
+                padding: 16px;
+            }
 
-    /* ยกเลิกระยะห่างที่มากับ space-y-6 */
-    #app-container > div.grid > div > :not([hidden]) ~ :not([hidden]) {
-        margin-top: 0;
-    }
+            /* แผงกราฟและประวัติอยู่คอลัมน์ขวา */
+            #app-container > div.grid > div {
+                grid-column: 2 / 3 !important;
+                grid-row: 1;
+                display: grid;
+                grid-template-rows: minmax(170px, 0.75fr) minmax(0, 1.25fr);
+                gap: 12px;
+                min-width: 0;
+                min-height: 0;
+                height: 100%;
+            }
 
-    #app-container > div.grid > div > section {
-        min-width: 0;
-        min-height: 0;
-        padding: 16px;
-    }
+            /* ยกเลิกระยะห่างที่มากับ space-y-6 */
+            #app-container > div.grid > div > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 0;
+            }
 
-    /* กราฟ */
-    #app-container > div.grid > div > section:first-child {
-        overflow: hidden;
-    }
+            #app-container > div.grid > div > section {
+                min-width: 0;
+                min-height: 0;
+                padding: 16px;
+            }
 
-    #app-container > div.grid > div > section:first-child > div {
-        height: clamp(120px, 18vh, 180px);
-        min-height: 120px;
-    }
+            /* กราฟ */
+            #app-container > div.grid > div > section:first-child {
+                overflow: hidden;
+            }
 
-    /* ประวัติรายการใช้พื้นที่ที่เหลือ */
-    #app-container > div.grid > div > section:last-child {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
+            #app-container > div.grid > div > section:first-child > div {
+                height: clamp(120px, 18vh, 180px);
+                min-height: 120px;
+            }
 
-  #app-container > div.grid > div > section:last-child > div.overflow-x-auto {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-}
+            /* ประวัติรายการใช้พื้นที่ที่เหลือ */
+            #app-container > div.grid > div > section:last-child {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
 
-#transaction-pagination {
-    flex-shrink: 0;
-}
+            #app-container > div.grid > div > section:last-child > div.overflow-x-auto {
+                flex: 1;
+                min-height: 0;
+                max-height: none;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
 
-    #transaction-list td {
-        padding-top: 6px !important;
-        padding-bottom: 6px !important;
-    }
+            #transaction-pagination {
+                flex-shrink: 0;
+            }
 
-    #transaction-list th {
-        padding-bottom: 6px !important;
-    }
+            #transaction-list td {
+                padding-top: 6px !important;
+                padding-bottom: 6px !important;
+            }
 
-    #auth-container:not(.hidden) {
-        margin: auto;
-    }
-}
+            #transaction-list th {
+                padding-bottom: 6px !important;
+            }
 
-/* มือถือหรือจอเตี้ย: ให้หน้าเลื่อนได้ตามปกติ */
-@media (max-width: 1023px), (max-height: 699px) {
-    body {
-        align-items: flex-start;
-        justify-content: center;
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-    }
+            #auth-container:not(.hidden) {
+                margin: auto;
+            }
+        }
 
-    #app-container:not(.hidden) {
-        display: block;
-        height: auto;
-        overflow: visible;
-    }
-}
+        /* มือถือหรือจอเตี้ย: ให้หน้าเลื่อนได้ตามปกติ */
+        @media (max-width: 1023px), (max-height: 699px) {
+            body {
+                align-items: flex-start;
+                justify-content: center;
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
+
+            #app-container:not(.hidden) {
+                display: block;
+                height: auto;
+                overflow: visible;
+            }
+        }
     </style>
 </head>
 
@@ -493,6 +493,11 @@
                             <tbody id="transaction-list" class="divide-y divide-slate-100 text-xs"></tbody>
                         </table>
                     </div>
+
+                    <div
+                        id="transaction-pagination"
+                        class="flex items-center justify-between gap-3 pt-3 text-xs"
+                    ></div>
                 </section>
             </div>
         </div>
@@ -536,6 +541,9 @@
         // ใส่ anon/publishable key ของโปรเจกต์ตรงนี้ ห้ามใส่ service_role key
         const SUPABASE_ANON_KEY = 'sb_publishable_UNPj_koVoRXl92tjbAUVMg_e35WSDQF';
 
+        let sbClient = null;
+        let financeChart = null;
+        let currentUser = null;
         let currentTransactions = [];
         let currentPreviousTransactions = null;
         let currentReportPeriods = null;
@@ -543,12 +551,11 @@
         const TRANSACTIONS_PER_PAGE = 6;
         let fetchRequestId = 0;
 
-
         try {
             if (
                 window.supabase &&
                 SUPABASE_URL.startsWith('https://') &&
-                !SUPABASE_ANON_KEY.includes('ใส่_')
+                !SUPABASE_ANON_KEY.includes('วาง_')
             ) {
                 sbClient = window.supabase.createClient(
                     SUPABASE_URL,
@@ -666,24 +673,22 @@
             }
 
             // รายงานรายเดือน
-// รายงานรายเดือน
-const month = Number(selectedMonth);
-const current = getMonthPeriod(year, month);
+            const month = Number(selectedMonth);
+            const current = getMonthPeriod(year, month);
 
-const previousMonthDate = new Date(Date.UTC(year, month - 2, 1));
-const previousYear = previousMonthDate.getUTCFullYear();
-const previousMonth = previousMonthDate.getUTCMonth() + 1;
-const previous = getMonthPeriod(previousYear, previousMonth);
+            const previousMonthDate = new Date(Date.UTC(year, month - 2, 1));
+            const previousYear = previousMonthDate.getUTCFullYear();
+            const previousMonth = previousMonthDate.getUTCMonth() + 1;
+            const previous = getMonthPeriod(previousYear, previousMonth);
 
-return {
-    current,
-    previous,
-    label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
-};
-} // ปิดฟังก์ชัน getReportPeriods()
+            return {
+                current,
+                previous,
+                label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
+            };
+        }
 
-function summarizeTransactions(transactions) {
-
+        function summarizeTransactions(transactions) {
             return transactions.reduce((summary, item) => {
                 const amount = Number(item.amount);
                 const safeAmount = Number.isFinite(amount) ? amount : 0;
@@ -836,6 +841,9 @@ function summarizeTransactions(transactions) {
                 } else {
                     currentUser = null;
                     currentTransactions = [];
+                    currentPreviousTransactions = null;
+                    currentReportPeriods = null;
+                    transactionPage = 1;
                     authContainer.classList.remove('hidden');
                     appContainer.classList.add('hidden');
                 }
@@ -907,6 +915,9 @@ function summarizeTransactions(transactions) {
 
                     currentUser = null;
                     currentTransactions = [];
+                    currentPreviousTransactions = null;
+                    currentReportPeriods = null;
+                    transactionPage = 1;
                     await checkUser();
                 }
             });
@@ -976,6 +987,10 @@ function summarizeTransactions(transactions) {
                 if (requestId !== fetchRequestId) return;
 
                 currentTransactions = currentRows;
+                currentPreviousTransactions = previousRows;
+                currentReportPeriods = periods;
+                transactionPage = 1;
+
                 renderDashboard(currentRows, previousRows, periods);
             } catch (error) {
                 if (requestId !== fetchRequestId) return;
@@ -991,6 +1006,19 @@ function summarizeTransactions(transactions) {
         function renderDashboard(transactions, previousTransactions, periods) {
             const listEl = document.getElementById('transaction-list');
             const summary = summarizeTransactions(transactions);
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(transactions.length / TRANSACTIONS_PER_PAGE)
+            );
+
+            transactionPage = Math.min(transactionPage, totalPages);
+
+            const startIndex = (transactionPage - 1) * TRANSACTIONS_PER_PAGE;
+            const pageTransactions = transactions.slice(
+                startIndex,
+                startIndex + TRANSACTIONS_PER_PAGE
+            );
 
             document.getElementById('report-period').textContent =
                 `ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}`;
@@ -1052,7 +1080,7 @@ function summarizeTransactions(transactions) {
                 recurring: '<span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-lg text-[10px] font-semibold">รายเดือน</span>'
             };
 
-            const rowsHtml = transactions.map(item => {
+            const rowsHtml = pageTransactions.map(item => {
                 const isIncome = item.type === 'income';
                 const amount = Number(item.amount);
                 const safeAmount = Number.isFinite(amount) ? amount : 0;
@@ -1114,6 +1142,42 @@ function summarizeTransactions(transactions) {
                 `;
             } else {
                 listEl.innerHTML = rowsHtml.join('');
+            }
+
+            const paginationEl =
+                document.getElementById('transaction-pagination');
+
+            if (paginationEl) {
+                if (transactions.length === 0) {
+                    paginationEl.innerHTML = '';
+                } else {
+                    paginationEl.innerHTML = `
+                        <span class="text-slate-500">
+                            หน้า ${transactionPage} จาก ${totalPages}
+                            · ทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
+                        </span>
+
+                        <div class="flex gap-2">
+                            <button
+                                type="button"
+                                data-page="${transactionPage - 1}"
+                                ${transactionPage <= 1 ? 'disabled' : ''}
+                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                ก่อนหน้า
+                            </button>
+
+                            <button
+                                type="button"
+                                data-page="${transactionPage + 1}"
+                                ${transactionPage >= totalPages ? 'disabled' : ''}
+                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                ถัดไป
+                            </button>
+                        </div>
+                    `;
+                }
             }
 
             updateChart(
@@ -1392,6 +1456,22 @@ function summarizeTransactions(transactions) {
 
         document.getElementById('modal-cancel-btn')
             .addEventListener('click', closeConfirmModal);
+
+        // ปุ่มแบ่งหน้าประวัติรายการ
+        document.getElementById('transaction-pagination')
+            .addEventListener('click', event => {
+                const button = event.target.closest('button[data-page]');
+
+                if (!button || button.disabled) return;
+
+                transactionPage = Number(button.dataset.page);
+
+                renderDashboard(
+                    currentTransactions,
+                    currentPreviousTransactions,
+                    currentReportPeriods
+                );
+            });
 
         // ใช้ event delegation แทน inline onclick
         document.getElementById('transaction-list')
