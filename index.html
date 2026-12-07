@@ -154,12 +154,17 @@
         overflow: hidden;
     }
 
-    #app-container > div.grid > div > section:last-child > div.overflow-x-auto {
-        flex: 1;
-        min-height: 0;
-        max-height: none;
-        overflow: auto;
-    }
+  #app-container > div.grid > div > section:last-child > div.overflow-x-auto {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#transaction-pagination {
+    flex-shrink: 0;
+}
 
     #transaction-list td {
         padding-top: 6px !important;
