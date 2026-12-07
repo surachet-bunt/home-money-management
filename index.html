@@ -536,11 +536,13 @@
         // ใส่ anon/publishable key ของโปรเจกต์ตรงนี้ ห้ามใส่ service_role key
         const SUPABASE_ANON_KEY = 'sb_publishable_UNPj_koVoRXl92tjbAUVMg_e35WSDQF';
 
-        let sbClient = null;
-        let financeChart = null;
-        let currentUser = null;
         let currentTransactions = [];
+        let currentPreviousTransactions = null;
+        let currentReportPeriods = null;
+        let transactionPage = 1;
+        const TRANSACTIONS_PER_PAGE = 6;
         let fetchRequestId = 0;
+
 
         try {
             if (
