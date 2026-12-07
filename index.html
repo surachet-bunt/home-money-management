@@ -38,7 +38,7 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* จอคอมพิวเตอร์: จัดหน้าให้พอดีกับ viewport */
+       /* จอคอมพิวเตอร์: ฟอร์มซ้าย รายงานขวา ใช้พื้นที่ในหน้าจอ */
 @media (min-width: 1024px) and (min-height: 700px) {
     html,
     body {
@@ -55,7 +55,7 @@
         padding: 12px !important;
     }
 
-    /* Header, สรุปยอด และเนื้อหาหลัก */
+    /* แบ่งหน้าเป็น Header, สรุปยอด และพื้นที่ทำงาน */
     #app-container:not(.hidden) {
         display: grid;
         grid-template-rows: auto auto minmax(0, 1fr);
@@ -67,25 +67,15 @@
         overflow: hidden;
     }
 
-    /* ยกเลิกระยะห่างเดิมจาก space-y-6 */
     #app-container:not(.hidden) > * {
         margin-top: 0;
     }
 
-    /* ลดพื้นที่ส่วนหัวและช่องว่างเล็กน้อย */
     #app-container > header {
         padding: 12px 18px;
     }
 
-    /* ส่วนรายงานสรุป */
-    #app-container > section[aria-labelledby="report-heading"] {
-        min-height: 0;
-    }
-
-    #report-heading {
-        font-size: 14px;
-    }
-
+    /* ย่อแถบสรุปยอด */
     #app-container > section[aria-labelledby="report-heading"] > div:first-child {
         margin-bottom: 6px;
     }
@@ -99,65 +89,78 @@
     }
 
     #app-container > section[aria-labelledby="report-heading"] .grid h3 {
-        font-size: 20px;
         margin-top: 4px;
+        font-size: 20px;
     }
 
-    /* แบ่งพื้นที่หลักเป็นฟอร์มซ้ายและรายงานขวา */
-    #app-container > .grid {
+    /* พื้นที่ทำงาน: ฟอร์มซ้ายและแผงรายงานขวา */
+    #app-container > div.grid {
         display: grid;
-        grid-template-columns: minmax(260px, 0.85fr) minmax(0, 2fr);
+        grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.65fr);
+        grid-template-rows: minmax(0, 1fr);
         gap: 12px;
-        height: 100%;
         min-height: 0;
+        height: 100%;
     }
 
-    /* ฟอร์มซ้ายเลื่อนภายในได้เฉพาะกรณีจอเตี้ย */
-    #app-container > .grid > section {
+    /* ฟอร์มอยู่คอลัมน์ซ้าย */
+    #app-container > div.grid > section {
+        grid-column: 1 / 2;
+        grid-row: 1;
+        min-width: 0;
         min-height: 0;
         overflow-y: auto;
         padding: 16px;
     }
 
-    /* ด้านขวา: ลดพื้นที่กราฟ ให้ประวัติได้พื้นที่มากขึ้น */
-    #app-container > .grid > div {
+    /* บังคับแผงกราฟและประวัติให้อยู่คอลัมน์ขวา
+       และยกเลิก span 2 คอลัมน์จาก lg:col-span-2 */
+    #app-container > div.grid > div {
+        grid-column: 2 / 3 !important;
+        grid-row: 1;
         display: grid;
-        grid-template-rows: minmax(155px, 0.45fr) minmax(0, 1fr);
+        grid-template-rows: minmax(170px, 0.75fr) minmax(0, 1.25fr);
         gap: 12px;
+        min-width: 0;
         min-height: 0;
         height: 100%;
     }
 
-    #app-container > .grid > div > section {
+    /* ยกเลิกระยะห่างที่มากับ space-y-6 */
+    #app-container > div.grid > div > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0;
+    }
+
+    #app-container > div.grid > div > section {
+        min-width: 0;
         min-height: 0;
         padding: 16px;
     }
 
-    /* ลดความสูงกราฟ */
-    #app-container > .grid > div > section:first-child {
+    /* กราฟ */
+    #app-container > div.grid > div > section:first-child {
         overflow: hidden;
     }
 
-    #app-container > .grid > div > section:first-child > div {
-        height: clamp(110px, 17vh, 165px);
-        min-height: 110px;
+    #app-container > div.grid > div > section:first-child > div {
+        height: clamp(120px, 18vh, 180px);
+        min-height: 120px;
     }
 
     /* ประวัติรายการใช้พื้นที่ที่เหลือ */
-    #app-container > .grid > div > section:last-child {
+    #app-container > div.grid > div > section:last-child {
         display: flex;
         flex-direction: column;
         overflow: hidden;
     }
 
-    #app-container > .grid > div > section:last-child > div.overflow-x-auto {
+    #app-container > div.grid > div > section:last-child > div.overflow-x-auto {
         flex: 1;
         min-height: 0;
         max-height: none;
         overflow: auto;
     }
 
-    /* ลดความสูงแต่ละแถว เพื่อให้เห็นรายการได้มากขึ้น */
     #transaction-list td {
         padding-top: 6px !important;
         padding-bottom: 6px !important;
@@ -167,13 +170,12 @@
         padding-bottom: 6px !important;
     }
 
-    /* คงหน้า Login ให้อยู่กลางจอ */
     #auth-container:not(.hidden) {
         margin: auto;
     }
 }
 
-/* มือถือหรือจอเตี้ย: อนุญาตให้เลื่อนหน้าได้ */
+/* มือถือหรือจอเตี้ย: ให้หน้าเลื่อนได้ตามปกติ */
 @media (max-width: 1023px), (max-height: 699px) {
     body {
         align-items: flex-start;
@@ -187,10 +189,6 @@
         display: block;
         height: auto;
         overflow: visible;
-    }
-
-    #app-container:not(.hidden) > * {
-        margin-top: 1.5rem;
     }
 }
     </style>
