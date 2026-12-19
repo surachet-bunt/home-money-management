@@ -459,7 +459,6 @@
             }).join('');
 
             if (selectedCategory && CATEGORY_MAP[selectedCategory]) {
-                // หากหมวดหมู่เดิมไม่อยู่ในกลุ่ม ให้เพิ่มตัวเลือกพิเศษเพื่อไม่ให้ข้อมูลหาย
                 if (!groupKeys.includes(selectedCategory)) {
                     const extraCat = CATEGORY_MAP[selectedCategory];
                     const opt = document.createElement('option');
@@ -1124,6 +1123,8 @@
 
         function deleteTransaction(id) {
             if (!currentUser || !sbClient) return;
+            const queryId = id && !isNaN(id) ? Number(id) : id;
+
             showConfirmModal({
                 title: 'ยืนยันการลบรายการ',
                 message: 'คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้อย่างถาวร?',
@@ -1132,7 +1133,7 @@
                     const { data, error } = await sbClient
                         .from('transactions')
                         .delete()
-                        .eq('id', id)
+                        .eq('id', queryId)
                         .eq('user_id', currentUser.id)
                         .select('id');
 
@@ -1187,6 +1188,7 @@
 
             const submitBtn = document.getElementById('submit-btn');
             const editId = document.getElementById('edit-id').value;
+            const queryId = editId && !isNaN(editId) ? Number(editId) : editId;
             const formError = document.getElementById('form-error');
             const type = document.getElementById('type').value;
             const category = document.getElementById('category').value;
@@ -1239,7 +1241,7 @@
                     result = await sbClient
                         .from('transactions')
                         .update(itemData)
-                        .eq('id', editId)
+                        .eq('id', queryId)
                         .eq('user_id', currentUser.id)
                         .select('id');
                 } else {
@@ -1257,7 +1259,7 @@
                         result = await sbClient
                             .from('transactions')
                             .update(itemData)
-                            .eq('id', editId)
+                            .eq('id', queryId)
                             .eq('user_id', currentUser.id)
                             .select('id');
                     } else {
