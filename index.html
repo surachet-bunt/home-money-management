@@ -339,7 +339,7 @@
                                     <th class="pb-2.5 font-semibold">ประเภท</th>
                                     <th class="pb-2.5 font-semibold text-right">จำนวนเงิน</th>
                                     <th class="pb-2.5 font-semibold text-center w-28">จัดการ</th>
-                                </tr>
+                                </tr> graduate
                             </thead>
                             <tbody id="transaction-list" class="divide-y divide-slate-100 text-xs"></tbody>
                         </table>
@@ -430,7 +430,7 @@
             if (
                 window.supabase &&
                 SUPABASE_URL.startsWith('https://') &&
-                !SUPABASE_ANON_KEY.includes('วาง_')
+                !SUPABASE_ANON_KEY.includes('วาง\_')
             ) {
                 sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
@@ -455,7 +455,7 @@
 
             categoryEl.innerHTML = groupKeys.map(key => {
                 const cat = CATEGORY_MAP[key];
-                return `<option value="${key}">${cat.icon} ${cat.label}</option>`;
+                return \`<option value="${key}">${cat.icon} ${cat.label}</option>\`;
             }).join('');
 
             if (selectedCategory && CATEGORY_MAP[selectedCategory]) {
@@ -463,7 +463,7 @@
                     const extraCat = CATEGORY_MAP[selectedCategory];
                     const opt = document.createElement('option');
                     opt.value = selectedCategory;
-                    opt.textContent = `${extraCat.icon} ${extraCat.label}`;
+                    opt.textContent = \`${extraCat.icon} ${extraCat.label}\`;
                     categoryEl.appendChild(opt);
                 }
                 categoryEl.value = selectedCategory;
@@ -480,7 +480,7 @@
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return \`${year}-${month}-${day}\`;
         }
 
         function parseISODateUTC(isoDate) {
@@ -504,8 +504,8 @@
             const lastDay = daysInMonth(year, month);
             const endDay = throughDay === null ? lastDay : Math.min(throughDay, lastDay);
             return {
-                start: `${year}-${String(month).padStart(2, '0')}-01`,
-                end: `${year}-${String(month).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`
+                start: \`${year}-${String(month).padStart(2, '0')}-01\`,
+                end: \`${year}-${String(month).padStart(2, '0')}-${String(endDay).padStart(2, '0')}\`
             };
         }
 
@@ -531,27 +531,27 @@
             if (selectedMonth === 'all') {
                 const isCurrentYear = year === currentYear;
                 const current = {
-                    start: `${year}-01-01`,
-                    end: isCurrentYear ? todayISO : `${year}-12-31`
+                    start: \`${year}-01-01\`,
+                    end: isCurrentYear ? todayISO : \`${year}-12-31\`
                 };
                 let previous;
                 if (isCurrentYear) {
                     const previousYear = year - 1;
                     const previousEndDay = Math.min(currentDay, daysInMonth(previousYear, currentMonth));
                     previous = {
-                        start: `${previousYear}-01-01`,
-                        end: `${previousYear}-${String(currentMonth).padStart(2, '0')}-${String(previousEndDay).padStart(2, '0')}`
+                        start: \`${previousYear}-01-01\`,
+                        end: \`${previousYear}-${String(currentMonth).padStart(2, '0')}-${String(previousEndDay).padStart(2, '0')}\`
                     };
                 } else {
                     previous = {
-                        start: `${year - 1}-01-01`,
-                        end: `${year - 1}-12-31`
+                        start: \`${year - 1}-01-01\`,
+                        end: \`${year - 1}-12-31\`
                     };
                 }
                 return {
                     current,
                     previous,
-                    label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
+                    label: \`${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}\`
                 };
             }
 
@@ -565,7 +565,7 @@
             return {
                 current,
                 previous,
-                label: `${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}`
+                label: \`${formatThaiDate(current.start)} – ${formatThaiDate(current.end)}\`
             };
         }
 
@@ -593,27 +593,30 @@
 
         function formatComparisonValue(value, isCount = false) {
             if (isCount) {
-                return `${Number(value || 0).toLocaleString('th-TH')} รายการ`;
+                return \`${Number(value || 0).toLocaleString('th-TH')} รายการ\`;
             }
-            return `${formatMoney(value)} บาท`;
+            return \`${formatMoney(value)} บาท\`;
         }
 
         function comparisonText(current, previous, isCount = false) {
             const currentValue = Number(current) || 0;
+
             const previousValue = Number(previous) || 0;
+
             const difference = currentValue - previousValue;
+
             const previousText = formatComparisonValue(previousValue, isCount);
 
             if (difference === 0) {
-                return `ช่วงก่อน ${previousText} · ไม่เปลี่ยนแปลง`;
+                return \`ช่วงก่อน ${previousText} · ไม่เปลี่ยนแปลง\`;
             }
             const direction = difference > 0 ? 'เพิ่มขึ้น' : 'ลดลง';
             const differenceText = formatComparisonValue(Math.abs(difference), isCount);
             if (previousValue === 0) {
-                return `ช่วงก่อน ${previousText} · ${direction} ${differenceText}`;
+                return \`ช่วงก่อน ${previousText} · ${direction} ${differenceText}\`;
             }
-            const percentage = Math.abs(difference / Math.abs(previousValue) * 100);
-            return `ช่วงก่อน ${previousText} · ${direction} ${differenceText} (${percentage.toFixed(1)}%)`;
+            const percentage = Math.abs(difference / Math.abs(previousValue) \* 100);
+            return \`ช่วงก่อน ${previousText} · ${direction} ${differenceText} (${percentage.toFixed(1)}%)\`;
         }
 
         function populateYearOptions() {
@@ -738,6 +741,7 @@
                     if (!sbClient) return;
                     const { error } = await sbClient.auth.signOut();
                     if (error) {
+
                         console.error('Sign out error:', error);
                         showConfirmModal({
                             title: 'เกิดข้อผิดพลาด',
@@ -832,23 +836,23 @@
             const totalPages = Math.max(1, Math.ceil(transactions.length / TRANSACTIONS_PER_PAGE));
             transactionPage = Math.min(transactionPage, totalPages);
 
-            const startIndex = (transactionPage - 1) * TRANSACTIONS_PER_PAGE;
+            const startIndex = (transactionPage - 1) \* TRANSACTIONS_PER_PAGE;
             const pageTransactions = transactions.slice(startIndex, startIndex + TRANSACTIONS_PER_PAGE);
 
-            document.getElementById('report-period').textContent = `ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}`;
+            document.getElementById('report-period').textContent = \`ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}\`;
             document.getElementById('report-compare-period').textContent = periods.previous
-                ? `เปรียบเทียบกับ: ${formatThaiDate(periods.previous.start)} – ${formatThaiDate(periods.previous.end)}`
+                ? \`เปรียบเทียบกับ: ${formatThaiDate(periods.previous.start)} – ${formatThaiDate(periods.previous.end)}\`
                 : 'รายงานทั้งหมด ไม่มีช่วงเปรียบเทียบ';
 
-            document.getElementById('total-income').textContent = `${formatMoney(summary.income)} บาท`;
-            document.getElementById('total-expense').textContent = `${formatMoney(summary.expense)} บาท`;
+            document.getElementById('total-income').textContent = \`${formatMoney(summary.income)} บาท\`;
+            document.getElementById('total-expense').textContent = \`${formatMoney(summary.expense)} บาท\`;
 
             const netEl = document.getElementById('net-balance');
-            netEl.textContent = `${formatMoney(summary.net)} บาท`;
-            netEl.className = `text-xl xl:text-2xl font-bold mt-1 ${summary.net >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+            netEl.textContent = \`${formatMoney(summary.net)} บาท\`;
+            netEl.className = \`text-xl xl:text-2xl font-bold mt-1 ${summary.net >= 0 ? 'text-slate-900' : 'text-rose-600'}\`;
 
-            document.getElementById('total-count').textContent = `${summary.count.toLocaleString('th-TH')} รายการ`;
-            document.getElementById('item-count').textContent = `พบ ${summary.count.toLocaleString('th-TH')} รายการ`;
+            document.getElementById('total-count').textContent = \`${summary.count.toLocaleString('th-TH')} รายการ\`;
+            document.getElementById('item-count').textContent = \`พบ ${summary.count.toLocaleString('th-TH')} รายการ\`;
 
             if (previousTransactions) {
                 const previousSummary = summarizeTransactions(previousTransactions);
@@ -882,15 +886,15 @@
 
                 const catKey = item.category || getDefaultCategoryForType(item.type);
                 const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป', icon: '🏷️' };
-                const categoryBadge = `<span class="inline-flex items-center gap-1 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md font-medium">${catInfo.icon} ${escapeHtml(catInfo.label)}</span>`;
+                const categoryBadge = \`<span class="inline-flex items-center gap-1 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md font-medium">${catInfo.icon} ${escapeHtml(catInfo.label)}</span>\`;
 
                 const dueHtml = item.due_date
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] text-amber-600 font-medium bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
+                    ? \`<span class="inline-flex items-center gap-1 text-[10px] text-amber-600 font-medium bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
                            📅 ครบกำหนด: ${escapeHtml(item.due_date)}
-                       </span>`
+                       </span>\`
                     : '';
 
-                return `
+                return \`
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-2.5 text-slate-400 whitespace-nowrap">${safeDate}</td>
                         <td class="py-2.5">
@@ -925,17 +929,17 @@
                             </div>
                         </td>
                     </tr>
-                `;
+                \`;
             });
 
             if (rowsHtml.length === 0) {
-                listEl.innerHTML = `
+                listEl.innerHTML = \`
                     <tr>
                         <td colspan="5" class="text-center py-8 text-slate-400">
                             ยังไม่มีข้อมูลในระบบช่วงเวลานี้
                         </td>
                     </tr>
-                `;
+                \`;
             } else {
                 listEl.innerHTML = rowsHtml.join('');
             }
@@ -945,7 +949,7 @@
                 if (transactions.length === 0) {
                     paginationEl.innerHTML = '';
                 } else {
-                    paginationEl.innerHTML = `
+                    paginationEl.innerHTML = \`
                         <span class="text-slate-500">
                             หน้า ${transactionPage} จาก ${totalPages}
                             · ทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
@@ -968,7 +972,7 @@
                                 ถัดไป
                             </button>
                         </div>
-                    `;
+                    \`;
                 }
             }
 
@@ -1006,7 +1010,7 @@
                         labels: hasData
                             ? keys.map(k => {
                                 const c = CATEGORY_MAP[k] || { icon: '🏷️', label: 'อื่นๆ' };
-                                return `${c.icon} ${c.label}`;
+                                return \`${c.icon} ${c.label}\`;
                             })
                             : ['ไม่มีข้อมูลรายจ่ายในช่วงนี้'],
                         datasets: [{
@@ -1320,6 +1324,7 @@
             if (action === 'edit') {
                 editTransactionById(id);
             } else if (action === 'delete') {
+
                 deleteTransaction(id);
             }
         });
