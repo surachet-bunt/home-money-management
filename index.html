@@ -421,6 +421,7 @@
         let currentTransactions = [];
         let currentPreviousTransactions = null;
         let currentReportPeriods = null;
+        let fetchRequestId = 0; // ประกาศตัวแปรนี้เพื่อแก้ปัญหา Reference Error เรียบร้อยครับ
         let supportsCategoryColumn = true;
 
         try {
@@ -581,20 +582,7 @@
             }, { income: 0, expense: 0, net: 0, count: 0 });
         }
 
-        function formatMoney(amount) {
-            return Number(amount || 0).toLocaleString('th-TH', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-        }
-
-        function formatComparisonValue(value, isCount = false) {
-            if (isCount) {
-                return `${Number(value || 0).toLocaleString('th-TH')} รายการ`;
-            }
-            return `${formatMoney(value)} บาท`;
-        }
-
+        // ฟังก์ชันเปรียบเทียบข้อมูลสรุป
         function comparisonText(current, previous, isCount = false) {
             const currentValue = Number(current) || 0;
             const previousValue = Number(previous) || 0;
