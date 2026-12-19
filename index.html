@@ -330,9 +330,9 @@
                             กำลังโหลด...
                         </span>
                     </div>
-                    <div class="overflow-x-auto custom-scrollbar">
+                    <div class="overflow-x-auto max-h-[400px] overflow-y-auto custom-scrollbar">
                         <table class="w-full text-left border-collapse min-w-[560px]">
-                            <thead class="bg-white border-b border-slate-100">
+                            <thead class="bg-white border-b border-slate-100 sticky top-0 z-10 shadow-[0_1px_0_0_rgba(241,245,249,1)]">
                                 <tr class="text-slate-400 text-[11px] uppercase tracking-wider">
                                     <th class="pb-2.5 font-semibold">วันที่</th>
                                     <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่</th>
@@ -421,9 +421,6 @@
         let currentTransactions = [];
         let currentPreviousTransactions = null;
         let currentReportPeriods = null;
-        let transactionPage = 1;
-        const TRANSACTIONS_PER_PAGE = 6;
-        let fetchRequestId = 0;
         let supportsCategoryColumn = true;
 
         try {
@@ -688,7 +685,6 @@
                     currentTransactions = [];
                     currentPreviousTransactions = null;
                     currentReportPeriods = null;
-                    transactionPage = 1;
                     authViewer.classList.remove('hidden');
                     appContainer.classList.add('hidden');
                 }
@@ -751,7 +747,6 @@
                     currentTransactions = [];
                     currentPreviousTransactions = null;
                     currentReportPeriods = null;
-                    transactionPage = 1;
                     await checkUser();
                 }
             });
@@ -816,7 +811,6 @@
                 currentTransactions = currentRows;
                 currentPreviousTransactions = previousRows;
                 currentReportPeriods = periods;
-                transactionPage = 1;
                 renderDashboard(currentRows, previousRows, periods);
             } catch (error) {
                 if (requestId !== fetchRequestId) return;
@@ -829,11 +823,9 @@
         function renderDashboard(transactions, previousTransactions, periods) {
             const listEl = document.getElementById('transaction-list');
             const summary = summarizeTransactions(transactions);
-            const totalPages = Math.max(1, Math.ceil(transactions.length / TRANSACTIONS_PER_PAGE));
-            transactionPage = Math.min(transactionPage, totalPages);
 
-            const startIndex = (transactionPage - 1) * TRANSACTIONS_PER_PAGE;
-            const pageTransactions = transactions.slice(startIndex, startIndex + TRANSACTIONS_PER_PAGE);
+            // แสดงรายการทั้งหมดในหน้าเดียว (ไม่มีการสไลซ์แบ่งหน้า)
+            const pageTransactions = transactions;
 
             document.getElementById('report-period').textContent = `ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}`;
             document.getElementById('report-compare-period').textContent = periods.previous
@@ -945,29 +937,11 @@
                 if (transactions.length === 0) {
                     paginationEl.innerHTML = '';
                 } else {
+                    // แสดงจำนวนรายการสรุปรวมเท่านั้น ไม่ต้องมีปุ่มเปลี่ยนหน้า
                     paginationEl.innerHTML = `
-                        <span class="text-slate-500">
-                            หน้า ${transactionPage} จาก ${totalPages}
-                            · ทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
+                        <span class="text-slate-500 font-medium">
+                            แสดงทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
                         </span>
-                        <div class="flex gap-2">
-                            <button
-                                type="button"
-                                data-page="${transactionPage - 1}"
-                                ${transactionPage <= 1 ? 'disabled' : ''}
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                                ก่อนหน้า
-                            </button>
-                            <button
-                                type="button"
-                                data-page="${transactionPage + 1}"
-                                ${transactionPage >= totalPages ? 'disabled' : ''}
-                                class="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                                ถัดไป
-                            </button>
-                        </div>
                     `;
                 }
             }
@@ -1305,13 +1279,6 @@
         document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
         document.getElementById('chart-mode-type').addEventListener('click', () => setChartMode('type'));
         document.getElementById('chart-mode-category').addEventListener('click', () => setChartMode('category'));
-
-        document.getElementById('transaction-pagination').addEventListener('click', event => {
-            const button = event.target.closest('button[data-page]');
-            if (!button || button.disabled) return;
-            transactionPage = Number(button.dataset.page);
-            renderDashboard(currentTransactions, currentPreviousTransactions, currentReportPeriods);
-        });
 
         document.getElementById('transaction-list').addEventListener('click', event => {
             const button = event.target.closest('button[data-action][data-id]');
