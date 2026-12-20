@@ -319,7 +319,7 @@
 
                 <!-- ส่วนตารางประวัติรายการ -->
                 <section class="bg-white p-5 rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.02)] border border-white flex flex-col">
-                    <div class="flex justify-between items-center mb-3 border-b border-slate-100 pb-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b border-slate-100 pb-3">
                         <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
                             📜 ประวัติรายการในช่วงที่เลือก
                         </h2>
@@ -330,6 +330,37 @@
                             กำลังโหลด...
                         </span>
                     </div>
+
+                    <!-- แถบค้นหาและกรองตามหมวดหมู่ -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-3">
+                        <div class="relative flex-1">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">🔍</span>
+                            <input
+                                type="text"
+                                id="search-input"
+                                aria-label="ค้นหาชื่อรายการ"
+                                placeholder="ค้นหาชื่อรายการ หรือหมวดหมู่..."
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-8 pr-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
+                            >
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select
+                                id="filter-category"
+                                aria-label="กรองตามหมวดหมู่"
+                                class="flex-1 sm:w-52 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 cursor-pointer"
+                            >
+                                <option value="all">🏷️ ทุกหมวดหมู่</option>
+                            </select>
+                            <button
+                                type="button"
+                                id="clear-filters-btn"
+                                class="hidden shrink-0 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 px-3 py-2 text-xs font-semibold text-slate-500 transition cursor-pointer"
+                            >
+                                ล้างตัวกรอง
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="overflow-x-auto max-h-[400px] overflow-y-auto custom-scrollbar">
                         <table class="w-full text-left border-collapse min-w-[560px]">
                             <thead class="bg-white border-b border-slate-100 sticky top-0 z-10 shadow-[0_1px_0_0_rgba(241,245,249,1)]">
@@ -421,7 +452,7 @@
         let currentTransactions = [];
         let currentPreviousTransactions = null;
         let currentReportPeriods = null;
-        let fetchRequestId = 0; // ตัวแปรนี้อยู่ในที่ที่ถูกต้องแล้ว
+        let fetchRequestId = 0;
         let supportsCategoryColumn = true;
 
         try {
@@ -466,6 +497,30 @@
                 }
                 categoryEl.value = selectedCategory;
             }
+        }
+
+        function populateCategoryFilterOptions() {
+            const filterEl = document.getElementById('filter-category');
+            if (!filterEl) return;
+
+            const currentVal = filterEl.value || 'all';
+            const groupDefinitions = [
+                { label: 'รายรับ', keys: CATEGORY_GROUPS.income },
+                { label: 'รายจ่ายทั่วไป', keys: CATEGORY_GROUPS.expense },
+                { label: 'ค่าใช้จ่ายรายเดือน (บิล)', keys: CATEGORY_GROUPS.recurring.filter(k => k !== 'other_expense') }
+            ];
+
+            let html = '<option value="all">🏷️ ทุกหมวดหมู่</option>';
+            groupDefinitions.forEach(group => {
+                const optionsHtml = group.keys.map(key => {
+                    const cat = CATEGORY_MAP[key];
+                    return cat ? `<option value="${key}">${cat.icon} ${cat.label}</option>` : '';
+                }).join('');
+                html += `<optgroup label="${group.label}">${optionsHtml}</optgroup>`;
+            });
+
+            filterEl.innerHTML = html;
+            filterEl.value = currentVal;
         }
 
         function getDefaultCategoryForType(type) {
@@ -596,7 +651,6 @@
             return `${formatMoney(value)} บาท`;
         }
 
-        // ฟังก์ชันเปรียบเทียบข้อมูลสรุป
         function comparisonText(current, previous, isCount = false) {
             const currentValue = Number(current) || 0;
             const previousValue = Number(previous) || 0;
@@ -676,6 +730,7 @@
                     appContainer.classList.remove('hidden');
                     populateYearOptions();
                     updateCategoryOptions();
+                    populateCategoryFilterOptions();
 
                     const now = new Date();
                     document.getElementById('date').value = localDateToISO(now);
@@ -822,40 +877,51 @@
             }
         }
 
-        function renderDashboard(transactions, previousTransactions, periods) {
-            const listEl = document.getElementById('transaction-list');
-            const summary = summarizeTransactions(transactions);
+        function getFilteredTransactions(transactions) {
+            const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const selectedCategory = document.getElementById('filter-category')?.value || 'all';
+            const clearBtn = document.getElementById('clear-filters-btn');
 
-            // แสดงรายการทั้งหมดในหน้าเดียว (ไม่มีการสไลซ์แบ่งหน้า)
-            const pageTransactions = transactions;
-
-            document.getElementById('report-period').textContent = `ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}`;
-            document.getElementById('report-compare-period').textContent = periods.previous
-                ? `เปรียบเทียบกับ: ${formatThaiDate(periods.previous.start)} – ${formatThaiDate(periods.previous.end)}`
-                : 'รายงานทั้งหมด ไม่มีช่วงเปรียบเทียบ';
-
-            document.getElementById('total-income').textContent = `${formatMoney(summary.income)} บาท`;
-            document.getElementById('total-expense').textContent = `${formatMoney(summary.expense)} บาท`;
-
-            const netEl = document.getElementById('net-balance');
-            netEl.textContent = `${formatMoney(summary.net)} บาท`;
-            netEl.className = `text-xl xl:text-2xl font-bold mt-1 ${summary.net >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
-
-            document.getElementById('total-count').textContent = `${summary.count.toLocaleString('th-TH')} รายการ`;
-            document.getElementById('item-count').textContent = `พบ ${summary.count.toLocaleString('th-TH')} รายการ`;
-
-            if (previousTransactions) {
-                const previousSummary = summarizeTransactions(previousTransactions);
-                document.getElementById('income-compare').textContent = comparisonText(summary.income, previousSummary.income);
-                document.getElementById('expense-compare').textContent = comparisonText(summary.expense, previousSummary.expense);
-                document.getElementById('net-compare').textContent = comparisonText(summary.net, previousSummary.net);
-                document.getElementById('count-compare').textContent = comparisonText(summary.count, previousSummary.count, true);
-            } else {
-                document.getElementById('income-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
-                document.getElementById('expense-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
-                document.getElementById('net-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
-                document.getElementById('count-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
+            const isFiltered = searchQuery.length > 0 || selectedCategory !== 'all';
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !isFiltered);
             }
+
+            if (!isFiltered) {
+                return { filtered: transactions, isFiltered: false };
+            }
+
+            const filtered = transactions.filter(item => {
+                const catKey = item.category || getDefaultCategoryForType(item.type);
+                const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป' };
+
+                if (selectedCategory !== 'all' && catKey !== selectedCategory) {
+                    return false;
+                }
+
+                if (searchQuery) {
+                    const desc = String(item.description || '').toLowerCase();
+                    const catLabel = String(catInfo.label || '').toLowerCase();
+                    const dateStr = String(item.transaction_date || '').toLowerCase();
+                    return desc.includes(searchQuery) || catLabel.includes(searchQuery) || dateStr.includes(searchQuery);
+                }
+
+                return true;
+            });
+
+            return { filtered, isFiltered: true };
+        }
+
+        function renderTransactionTable(transactions) {
+            const listEl = document.getElementById('transaction-list');
+            const paginationEl = document.getElementById('transaction-pagination');
+            const itemCountEl = document.getElementById('item-count');
+
+            const { filtered, isFiltered } = getFilteredTransactions(transactions);
+
+            itemCountEl.textContent = isFiltered
+                ? `พบ ${filtered.length.toLocaleString('th-TH')} จาก ${transactions.length.toLocaleString('th-TH')} รายการ`
+                : `พบ ${transactions.length.toLocaleString('th-TH')} รายการ`;
 
             const typeLabels = {
                 income: '<span class="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-lg text-[10px] font-semibold">รายรับ</span>',
@@ -863,7 +929,7 @@
                 recurring: '<span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-lg text-[10px] font-semibold">รายเดือน</span>'
             };
 
-            const rowsHtml = pageTransactions.map(item => {
+            const rowsHtml = filtered.map(item => {
                 const isIncome = item.type === 'income';
                 const amount = Number(item.amount);
                 const safeAmount = Number.isFinite(amount) ? amount : 0;
@@ -923,10 +989,13 @@
             });
 
             if (rowsHtml.length === 0) {
+                const emptyText = isFiltered
+                    ? 'ไม่พบรายการที่ตรงกับคำค้นหาหรือหมวดหมู่ที่เลือก'
+                    : 'ยังไม่มีข้อมูลในระบบช่วงเวลานี้';
                 listEl.innerHTML = `
                     <tr>
                         <td colspan="5" class="text-center py-8 text-slate-400">
-                            ยังไม่มีข้อมูลในระบบช่วงเวลานี้
+                            ${emptyText}
                         </td>
                     </tr>
                 `;
@@ -934,12 +1003,22 @@
                 listEl.innerHTML = rowsHtml.join('');
             }
 
-            const paginationEl = document.getElementById('transaction-pagination');
             if (paginationEl) {
                 if (transactions.length === 0) {
                     paginationEl.innerHTML = '';
+                } else if (isFiltered) {
+                    const filteredSummary = summarizeTransactions(filtered);
+                    const netClass = filteredSummary.net >= 0 ? 'text-emerald-600' : 'text-rose-600';
+                    const netSign = filteredSummary.net > 0 ? '+' : '';
+                    paginationEl.innerHTML = `
+                        <span class="text-slate-500 font-medium">
+                            แสดง ${filtered.length.toLocaleString('th-TH')} จากทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
+                        </span>
+                        <span class="font-semibold ${netClass}">
+                            ยอดสุทธิที่กรอง: ${netSign}${formatMoney(filteredSummary.net)} บาท
+                        </span>
+                    `;
                 } else {
-                    // แสดงจำนวนรายการสรุปรวมเท่านั้น ไม่ต้องมีปุ่มเปลี่ยนหน้า
                     paginationEl.innerHTML = `
                         <span class="text-slate-500 font-medium">
                             แสดงทั้งหมด ${transactions.length.toLocaleString('th-TH')} รายการ
@@ -947,7 +1026,39 @@
                     `;
                 }
             }
+        }
 
+        function renderDashboard(transactions, previousTransactions, periods) {
+            const summary = summarizeTransactions(transactions);
+
+            document.getElementById('report-period').textContent = `ช่วงรายงาน: ${periods.label || 'ไม่ระบุช่วงเวลา'}`;
+            document.getElementById('report-compare-period').textContent = periods.previous
+                ? `เปรียบเทียบกับ: ${formatThaiDate(periods.previous.start)} – ${formatThaiDate(periods.previous.end)}`
+                : 'รายงานทั้งหมด ไม่มีช่วงเปรียบเทียบ';
+
+            document.getElementById('total-income').textContent = `${formatMoney(summary.income)} บาท`;
+            document.getElementById('total-expense').textContent = `${formatMoney(summary.expense)} บาท`;
+
+            const netEl = document.getElementById('net-balance');
+            netEl.textContent = `${formatMoney(summary.net)} บาท`;
+            netEl.className = `text-xl xl:text-2xl font-bold mt-1 ${summary.net >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+            document.getElementById('total-count').textContent = `${summary.count.toLocaleString('th-TH')} รายการ`;
+
+            if (previousTransactions) {
+                const previousSummary = summarizeTransactions(previousTransactions);
+                document.getElementById('income-compare').textContent = comparisonText(summary.income, previousSummary.income);
+                document.getElementById('expense-compare').textContent = comparisonText(summary.expense, previousSummary.expense);
+                document.getElementById('net-compare').textContent = comparisonText(summary.net, previousSummary.net);
+                document.getElementById('count-compare').textContent = comparisonText(summary.count, previousSummary.count, true);
+            } else {
+                document.getElementById('income-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
+                document.getElementById('expense-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
+                document.getElementById('net-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
+                document.getElementById('count-compare').textContent = 'ไม่มีช่วงเปรียบเทียบ';
+            }
+
+            renderTransactionTable(transactions);
             renderFinanceChart(transactions, summary);
         }
 
@@ -1282,6 +1393,19 @@
         document.getElementById('chart-mode-type').addEventListener('click', () => setChartMode('type'));
         document.getElementById('chart-mode-category').addEventListener('click', () => setChartMode('category'));
 
+        // Event สำหรับช่องค้นหาและกรองตามหมวดหมู่
+        document.getElementById('search-input').addEventListener('input', () => {
+            renderTransactionTable(currentTransactions);
+        });
+        document.getElementById('filter-category').addEventListener('change', () => {
+            renderTransactionTable(currentTransactions);
+        });
+        document.getElementById('clear-filters-btn').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-category').value = 'all';
+            renderTransactionTable(currentTransactions);
+        });
+
         document.getElementById('transaction-list').addEventListener('click', event => {
             const button = event.target.closest('button[data-action][data-id]');
             if (!button) return;
@@ -1294,6 +1418,7 @@
         });
 
         updateCategoryOptions();
+        populateCategoryFilterOptions();
         checkUser();
     </script>
 </body>
