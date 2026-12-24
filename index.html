@@ -369,14 +369,14 @@
                     </div>
 
                     <div class="overflow-x-auto max-h-[400px] overflow-y-auto custom-scrollbar">
-                        <table class="w-full text-left border-collapse min-w-[560px]">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
                             <thead class="bg-white border-b border-slate-100 sticky top-0 z-10 shadow-[0_1px_0_0_rgba(241,245,249,1)]">
                                 <tr class="text-slate-400 text-[11px] uppercase tracking-wider">
                                     <th class="pb-2.5 font-semibold">วันที่</th>
                                     <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่</th>
                                     <th class="pb-2.5 font-semibold">ประเภท</th>
                                     <th class="pb-2.5 font-semibold text-right">จำนวนเงิน</th>
-                                    <th class="pb-2.5 font-semibold text-center w-28">จัดการ</th>
+                                    <th class="pb-2.5 font-semibold text-center w-40">จัดการ</th>
                                 </tr>
                             </thead>
                             <tbody id="transaction-list" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -572,7 +572,7 @@
                     level: 'overdue',
                     label: `เลยกำหนด ${Math.abs(diffDays)} วัน`,
                     badgeClass: 'text-rose-600 bg-rose-50 border-rose-200',
-                    chipClass: 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200',
+                    chipClass: 'bg-rose-50 text-rose-700 border-rose-200',
                     icon: '🚨'
                 };
             }
@@ -582,7 +582,7 @@
                     level: 'today',
                     label: 'ครบกำหนดวันนี้!',
                     badgeClass: 'text-rose-700 bg-rose-100 border-rose-300',
-                    chipClass: 'bg-rose-100 hover:bg-rose-200 text-rose-800 border-rose-300',
+                    chipClass: 'bg-rose-100 text-rose-800 border-rose-300',
                     icon: '⏰'
                 };
             }
@@ -592,7 +592,7 @@
                     level: 'soon',
                     label: `อีก ${diffDays} วันครบกำหนด`,
                     badgeClass: 'text-amber-700 bg-amber-50 border-amber-200',
-                    chipClass: 'bg-white hover:bg-amber-100/70 text-amber-800 border-amber-200',
+                    chipClass: 'bg-white text-amber-800 border-amber-200',
                     icon: '🔔'
                 };
             }
@@ -633,17 +633,27 @@
                 const safeDesc = escapeHtml(item.description);
                 const amountText = formatMoney(Number(item.amount) || 0);
                 return `
-                    <button
-                        type="button"
-                        data-alert-edit="${safeId}"
-                        title="คลิกเพื่อแก้ไขรายการนี้"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${status.chipClass}"
-                    >
-                        <span>${status.icon}</span>
-                        <span class="font-semibold">${safeDesc}</span>
-                        <span class="opacity-75">(${amountText} ฿)</span>
-                        <span class="text-[11px] font-bold">· ${status.label}</span>
-                    </button>
+                    <div class="inline-flex items-center rounded-xl border text-xs font-medium overflow-hidden ${status.chipClass}">
+                        <button
+                            type="button"
+                            data-alert-edit="${safeId}"
+                            title="คลิกเพื่อแก้ไขรายการนี้"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-black/5 transition cursor-pointer"
+                        >
+                            <span>${status.icon}</span>
+                            <span class="font-semibold">${safeDesc}</span>
+                            <span class="opacity-75">(${amountText} ฿)</span>
+                            <span class="text-[11px] font-bold">· ${status.label}</span>
+                        </button>
+                        <button
+                            type="button"
+                            data-alert-paid="${safeId}"
+                            title="ทำเครื่องหมายว่าจ่ายบิลนี้แล้ว"
+                            class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-semibold transition cursor-pointer border-l border-emerald-600/20"
+                        >
+                            ✓ จ่ายแล้ว
+                        </button>
+                    </div>
                 `;
             }).join('');
 
@@ -654,7 +664,7 @@
                             <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
                                 🔔 แจ้งเตือนบิลใกล้ครบกำหนดชำระ (${urgentItems.length} รายการ)
                             </span>
-                            <span class="text-[11px] text-amber-700/80">คลิกที่รายการเพื่ออัปเดตหรือแก้ไข</span>
+                            <span class="text-[11px] text-amber-700/80">คลิกชื่อรายการเพื่อแก้ไข หรือกด "✓ จ่ายแล้ว" เพื่อปิดบิล</span>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             ${chipsHtml}
@@ -805,13 +815,26 @@
             }
         }
 
-        function showConfirmModal({ title, message, confirmText = 'ยืนยัน', showCancel = true, onConfirm }) {
+        function showConfirmModal({
+            title,
+            message,
+            confirmText = 'ยืนยัน',
+            confirmVariant = 'danger',
+            showCancel = true,
+            onConfirm
+        }) {
             const modal = document.getElementById('confirm-modal');
             const confirmBtn = document.getElementById('modal-confirm-btn');
             const cancelBtn = document.getElementById('modal-cancel-btn');
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-message').textContent = message;
             confirmBtn.textContent = confirmText;
+
+            const btnColorClass = confirmVariant === 'success'
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-rose-600 hover:bg-rose-700';
+            confirmBtn.className = `px-4 py-2 rounded-xl text-xs font-semibold text-white transition cursor-pointer ${btnColorClass}`;
+
             cancelBtn.classList.toggle('hidden', !showCancel);
             modal.classList.remove('hidden');
 
@@ -1082,6 +1105,18 @@
                        </span>`;
                 }
 
+                const markPaidBtnHtml = (!isIncome && item.due_date)
+                    ? `<button
+                           type="button"
+                           data-action="mark-paid"
+                           data-id="${safeId}"
+                           title="ทำเครื่องหมายว่าจ่ายบิลนี้แล้ว"
+                           class="text-emerald-700 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer"
+                       >
+                           จ่ายแล้ว
+                       </button>`
+                    : '';
+
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-2.5 text-slate-400 whitespace-nowrap">${safeDate}</td>
@@ -1098,11 +1133,12 @@
                         </td>
                         <td class="py-2.5 text-center whitespace-nowrap">
                             <div class="flex justify-center gap-1">
+                                ${markPaidBtnHtml}
                                 <button
                                     type="button"
                                     data-action="edit"
                                     data-id="${safeId}"
-                                    class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer"
+                                    class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer"
                                 >
                                     แก้ไข
                                 </button>
@@ -1110,7 +1146,7 @@
                                     type="button"
                                     data-action="delete"
                                     data-id="${safeId}"
-                                    class="text-rose-600 hover:text-rose-950 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer"
+                                    class="text-rose-600 hover:text-rose-950 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer"
                                 >
                                     ลบ
                                 </button>
@@ -1341,6 +1377,57 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function markTransactionAsPaid(id) {
+            if (!currentUser || !sbClient) return;
+            const item = currentTransactions.find(transaction => String(transaction.id) === String(id));
+            if (!item) return;
+
+            const queryId = id && !isNaN(id) ? Number(id) : id;
+            const amountText = formatMoney(Number(item.amount) || 0);
+
+            showConfirmModal({
+                title: 'ยืนยันการจ่ายบิลแล้ว',
+                message: `ต้องการทำเครื่องหมายว่าจ่าย "${item.description}" (${amountText} บาท) เรียบร้อยแล้วใช่หรือไม่? ระบบจะล้างวันครบกำหนดชำระและนำออกจากแถบแจ้งเตือน`,
+                confirmText: '✓ จ่ายแล้ว',
+                confirmVariant: 'success',
+                onConfirm: async () => {
+                    const { data, error } = await sbClient
+                        .from('transactions')
+                        .update({ due_date: null })
+                        .eq('id', queryId)
+                        .eq('user_id', currentUser.id)
+                        .select('id');
+
+                    if (error) {
+                        console.error('Mark as paid error:', error);
+                        showConfirmModal({
+                            title: 'เกิดข้อผิดพลาด',
+                            message: 'ไม่สามารถอัปเดตสถานะการจ่ายบิลได้ กรุณาลองอีกครั้ง',
+                            confirmText: 'ตกลง',
+                            showCancel: false
+                        });
+                        return;
+                    }
+                    if (!data || data.length === 0) {
+                        showConfirmModal({
+                            title: 'ไม่พบรายการ',
+                            message: 'ไม่พบรายการที่ต้องการอัปเดต หรือไม่มีสิทธิ์แก้ไขรายการนี้',
+                            confirmText: 'ตกลง',
+                            showCancel: false
+                        });
+                        return;
+                    }
+
+                    // หากกำลังเปิดแก้ไขรายการนี้อยู่ ให้ล้างช่องวันครบกำหนดในฟอร์มด้วย
+                    if (String(document.getElementById('edit-id').value) === String(id)) {
+                        document.getElementById('due_date').value = '';
+                    }
+
+                    await fetchTransactions();
+                }
+            });
+        }
+
         function deleteTransaction(id) {
             if (!currentUser || !sbClient) return;
             const queryId = id && !isNaN(id) ? Number(id) : id;
@@ -1533,6 +1620,11 @@
                 renderDueAlertBanner(currentTransactions);
                 return;
             }
+            const paidBtn = event.target.closest('button[data-alert-paid]');
+            if (paidBtn) {
+                markTransactionAsPaid(paidBtn.dataset.alertPaid);
+                return;
+            }
             const editChip = event.target.closest('button[data-alert-edit]');
             if (editChip) {
                 editTransactionById(editChip.dataset.alertEdit);
@@ -1556,7 +1648,9 @@
             const button = event.target.closest('button[data-action][data-id]');
             if (!button) return;
             const { action, id } = button.dataset;
-            if (action === 'edit') {
+            if (action === 'mark-paid') {
+                markTransactionAsPaid(id);
+            } else if (action === 'edit') {
                 editTransactionById(id);
             } else if (action === 'delete') {
                 deleteTransaction(id);
