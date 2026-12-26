@@ -330,13 +330,21 @@
                         <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
                             📜 ประวัติรายการในช่วงที่เลือก
                         </h2>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span
                                 id="item-count"
                                 class="text-[11px] text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full font-semibold border border-indigo-100"
                             >
                                 กำลังโหลด...
                             </span>
+                            <button
+                                type="button"
+                                id="copy-recurring-btn"
+                                title="คัดลอกรายการค่าใช้จ่ายรายเดือน (บิล) จากเดือนก่อนหน้า"
+                                class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1 rounded-full border border-amber-200 transition cursor-pointer"
+                            >
+                                🔁 ดึงบิลเดือนก่อน
+                            </button>
                             <button
                                 type="button"
                                 id="export-csv-btn"
@@ -401,7 +409,7 @@
         </div>
     </div>
 
-    <!-- Modal ยืนยัน -->
+    <!-- Modal ยืนยันทั่วไป -->
     <div
         id="confirm-modal"
         class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
@@ -426,6 +434,70 @@
                     class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
                 >
                     ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal เลือกบิลเดือนที่แล้วเพื่อคัดลอก -->
+    <div
+        id="copy-recurring-modal"
+        class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="copy-modal-title"
+    >
+        <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-100 flex flex-col max-h-[85vh] space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="copy-modal-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        🔁 ดึงบิลรายเดือนจากเดือนก่อน
+                    </h3>
+                    <p id="copy-modal-subtitle" class="text-xs text-slate-500 mt-1"></p>
+                </div>
+                <button
+                    type="button"
+                    id="copy-modal-close-btn"
+                    aria-label="ปิดหน้าต่าง"
+                    class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs px-1">
+                <label class="inline-flex items-center gap-2 font-semibold text-slate-600 cursor-pointer select-none">
+                    <input
+                        type="checkbox"
+                        id="copy-select-all"
+                        class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    >
+                    <span>เลือกทั้งหมด</span>
+                </label>
+                <span id="copy-selected-summary" class="text-slate-500 font-medium"></span>
+            </div>
+
+            <div
+                id="copy-recurring-list"
+                class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-slate-100 border border-slate-100 rounded-2xl px-3"
+            ></div>
+
+            <p id="copy-modal-error" role="alert" class="text-rose-600 text-xs font-medium hidden"></p>
+
+            <div class="flex justify-end gap-2 pt-1 border-t border-slate-100">
+                <button
+                    type="button"
+                    id="copy-modal-cancel-btn"
+                    class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                >
+                    ยกเลิก
+                </button>
+                <button
+                    type="button"
+                    id="copy-modal-confirm-btn"
+                    class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                >
+                    คัดลอกรายการที่เลือก
                 </button>
             </div>
         </div>
@@ -465,6 +537,11 @@
             recurring: ['utilities', 'internet', 'rent', 'insurance', 'other_expense']
         };
 
+        const THAI_MONTH_NAMES = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+
         let sbClient = null;
         let financeChart = null;
         let chartMode = 'type'; // 'type' หรือ 'category'
@@ -475,6 +552,8 @@
         let fetchRequestId = 0;
         let supportsCategoryColumn = true;
         let dueBannerDismissed = false;
+        let pendingCopyCandidates = [];
+        let pendingCopyTarget = null;
 
         try {
             if (
@@ -568,6 +647,20 @@
                 dateStyle: 'medium',
                 timeZone: 'UTC'
             }).format(parseISODateUTC(isoDate));
+        }
+
+        function daysInMonth(year, month) {
+            return new Date(Date.UTC(year, month, 0)).getUTCDate();
+        }
+
+        function addOneMonthISO(isoDate) {
+            if (!isoDate) return null;
+            const [year, month, day] = isoDate.split('-').map(Number);
+            const nextMonthDate = new Date(Date.UTC(year, month, 1));
+            const nextYear = nextMonthDate.getUTCFullYear();
+            const nextMonth = nextMonthDate.getUTCMonth() + 1;
+            const clampedDay = Math.min(day, daysInMonth(nextYear, nextMonth));
+            return `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
         }
 
         function getDueStatus(dueDateISO) {
@@ -693,10 +786,6 @@
             bannerEl.classList.remove('hidden');
         }
 
-        function daysInMonth(year, month) {
-            return new Date(Date.UTC(year, month, 0)).getUTCDate();
-        }
-
         function getMonthPeriod(year, month, throughDay = null) {
             const lastDay = daysInMonth(year, month);
             const endDay = throughDay === null ? lastDay : Math.min(throughDay, lastDay);
@@ -817,7 +906,7 @@
             const yearSelect = document.getElementById('filter-year');
             const currentYear = new Date().getFullYear();
             yearSelect.innerHTML = '<option value="all">ทุกปี</option>';
-            for (let year = currentYear; year >= 2000; year -= 1) {
+            for (let year = currentYear + 1; year >= 2000; year -= 1) {
                 const option = document.createElement('option');
                 option.value = String(year);
                 option.textContent = String(year);
@@ -1068,6 +1157,223 @@
             });
 
             return { filtered, isFiltered: true };
+        }
+
+        // === ฟีเจอร์ทำซ้ำบิลเดือนที่แล้ว (Copy Recurring Bills) ===
+        function updateCopyModalSummary() {
+            const checkboxes = Array.from(document.querySelectorAll('#copy-recurring-list input[type="checkbox"][data-copy-index]'));
+            const checked = checkboxes.filter(cb => cb.checked);
+            const totalAmount = checked.reduce((sum, cb) => {
+                const candidate = pendingCopyCandidates[Number(cb.dataset.copyIndex)];
+                return sum + (candidate ? Number(candidate.amount) || 0 : 0);
+            }, 0);
+
+            const selectAllEl = document.getElementById('copy-select-all');
+            if (selectAllEl) {
+                selectAllEl.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
+                selectAllEl.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+            }
+
+            const summaryEl = document.getElementById('copy-selected-summary');
+            if (summaryEl) {
+                summaryEl.textContent = `เลือก ${checked.length} รายการ · รวม ${formatMoney(totalAmount)} บาท`;
+            }
+
+            const confirmBtn = document.getElementById('copy-modal-confirm-btn');
+            if (confirmBtn) {
+                confirmBtn.disabled = checked.length === 0;
+                confirmBtn.textContent = checked.length > 0
+                    ? `คัดลอก ${checked.length} รายการ`
+                    : 'คัดลอกรายการที่เลือก';
+            }
+        }
+
+        function closeCopyRecurringModal() {
+            document.getElementById('copy-recurring-modal').classList.add('hidden');
+            document.getElementById('copy-modal-error').classList.add('hidden');
+            pendingCopyCandidates = [];
+            pendingCopyTarget = null;
+        }
+
+        async function openCopyRecurringModal() {
+            if (!currentUser || !sbClient) return;
+
+            const copyBtn = document.getElementById('copy-recurring-btn');
+            const originalBtnText = copyBtn.textContent;
+            copyBtn.disabled = true;
+            copyBtn.textContent = '⏳ กำลังโหลด...';
+
+            try {
+                const now = new Date();
+                const selectedMonthVal = document.getElementById('filter-month').value;
+                const selectedYearVal = document.getElementById('filter-year').value;
+
+                const targetYear = selectedYearVal === 'all' ? now.getFullYear() : Number(selectedYearVal);
+                const targetMonth = selectedMonthVal === 'all' ? (now.getMonth() + 1) : Number(selectedMonthVal);
+
+                const prevDate = new Date(Date.UTC(targetYear, targetMonth - 2, 1));
+                const sourceYear = prevDate.getUTCFullYear();
+                const sourceMonth = prevDate.getUTCMonth() + 1;
+
+                const sourcePeriod = getMonthPeriod(sourceYear, sourceMonth);
+                const targetPeriod = getMonthPeriod(targetYear, targetMonth);
+
+                const [sourceRows, targetRows] = await Promise.all([
+                    fetchTransactionsForRange(sourcePeriod.start, sourcePeriod.end),
+                    fetchTransactionsForRange(targetPeriod.start, targetPeriod.end)
+                ]);
+
+                const recurringSource = sourceRows.filter(item => item.type === 'recurring');
+                const sourceLabel = `${THAI_MONTH_NAMES[sourceMonth - 1]} ${sourceYear}`;
+                const targetLabel = `${THAI_MONTH_NAMES[targetMonth - 1]} ${targetYear}`;
+
+                if (recurringSource.length === 0) {
+                    showConfirmModal({
+                        title: 'ไม่พบบิลรายเดือนในเดือนก่อน',
+                        message: `ไม่พบรายการประเภท "ค่าใช้จ่ายรายเดือน (บิล)" ในเดือน${sourceLabel} สำหรับคัดลอกมายังเดือน${targetLabel}`,
+                        confirmText: 'ตกลง',
+                        confirmVariant: 'success',
+                        showCancel: false
+                    });
+                    return;
+                }
+
+                const existingTargetNames = new Set(
+                    targetRows
+                        .filter(item => item.type === 'recurring')
+                        .map(item => String(item.description || '').trim().toLowerCase())
+                );
+
+                pendingCopyTarget = { year: targetYear, month: targetMonth };
+                pendingCopyCandidates = recurringSource.map(item => {
+                    const isDuplicate = existingTargetNames.has(String(item.description || '').trim().toLowerCase());
+                    return {
+                        type: 'recurring',
+                        category: item.category || getDefaultCategoryForType('recurring'),
+                        description: item.description,
+                        amount: Number(item.amount) || 0,
+                        transaction_date: addOneMonthISO(item.transaction_date),
+                        due_date: addOneMonthISO(item.due_date),
+                        isDuplicate
+                    };
+                });
+
+                document.getElementById('copy-modal-subtitle').textContent =
+                    `คัดลอกจากเดือน${sourceLabel} → เดือน${targetLabel}`;
+                document.getElementById('copy-modal-error').classList.add('hidden');
+
+                const listEl = document.getElementById('copy-recurring-list');
+                listEl.innerHTML = pendingCopyCandidates.map((item, idx) => {
+                    const catInfo = CATEGORY_MAP[item.category] || { icon: '🏷️', label: 'ทั่วไป' };
+                    const dupBadge = item.isDuplicate
+                        ? '<span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">มีแล้วในเดือนนี้</span>'
+                        : '';
+                    const dueInfo = item.due_date
+                        ? ` · ครบกำหนด ${escapeHtml(item.due_date)}`
+                        : '';
+                    return `
+                        <label class="flex items-center justify-between gap-3 py-3 cursor-pointer hover:bg-slate-50/70 transition px-1 rounded-xl">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <input
+                                    type="checkbox"
+                                    data-copy-index="${idx}"
+                                    ${item.isDuplicate ? '' : 'checked'}
+                                    class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+                                >
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.description)}</span>
+                                        ${dupBadge}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">
+                                        ${catInfo.icon} ${escapeHtml(catInfo.label)} · วันที่ ${escapeHtml(item.transaction_date)}${dueInfo}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-rose-600 whitespace-nowrap shrink-0">
+                                -${formatMoney(item.amount)} ฿
+                            </span>
+                        </label>
+                    `;
+                }).join('');
+
+                updateCopyModalSummary();
+                document.getElementById('copy-recurring-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Load recurring bills error:', error);
+                showConfirmModal({
+                    title: 'เกิดข้อผิดพลาด',
+                    message: 'ไม่สามารถดึงข้อมูลบิลเดือนก่อนได้ กรุณาลองใหม่อีกครั้ง',
+                    confirmText: 'ตกลง',
+                    showCancel: false
+                });
+            } finally {
+                copyBtn.disabled = false;
+                copyBtn.textContent = originalBtnText;
+            }
+        }
+
+        async function confirmCopyRecurringBills() {
+            if (!currentUser || !sbClient || !pendingCopyTarget) return;
+
+            const checkboxes = Array.from(document.querySelectorAll('#copy-recurring-list input[type="checkbox"][data-copy-index]:checked'));
+            if (checkboxes.length === 0) return;
+
+            const confirmBtn = document.getElementById('copy-modal-confirm-btn');
+            const errorEl = document.getElementById('copy-modal-error');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'กำลังคัดลอก...';
+            errorEl.classList.add('hidden');
+
+            const itemsToInsert = checkboxes.map(cb => {
+                const candidate = pendingCopyCandidates[Number(cb.dataset.copyIndex)];
+                const row = {
+                    type: candidate.type,
+                    description: candidate.description,
+                    amount: candidate.amount,
+                    transaction_date: candidate.transaction_date,
+                    due_date: candidate.due_date,
+                    user_id: currentUser.id
+                };
+                if (supportsCategoryColumn) {
+                    row.category = candidate.category;
+                }
+                return row;
+            });
+
+            try {
+                let result = await sbClient
+                    .from('transactions')
+                    .insert(itemsToInsert)
+                    .select('id');
+
+                if (result.error && supportsCategoryColumn && String(result.error.message || '').includes('category')) {
+                    supportsCategoryColumn = false;
+                    const fallbackItems = itemsToInsert.map(({ category, ...rest }) => rest);
+                    result = await sbClient
+                        .from('transactions')
+                        .insert(fallbackItems)
+                        .select('id');
+                }
+
+                if (result.error) throw result.error;
+
+                const targetYearStr = String(pendingCopyTarget.year);
+                const targetMonthStr = String(pendingCopyTarget.month).padStart(2, '0');
+                closeCopyRecurringModal();
+
+                // สลับตัวกรองไปยังเดือนเป้าหมายเพื่อให้เห็นรายการที่เพิ่งคัดลอกมาทันที
+                document.getElementById('filter-year').value = targetYearStr;
+                document.getElementById('filter-month').value = targetMonthStr;
+                dueBannerDismissed = false;
+                await fetchTransactions();
+            } catch (error) {
+                console.error('Copy recurring bills insert error:', error);
+                errorEl.textContent = 'ไม่สามารถคัดลอกรายการได้ กรุณาลองใหม่อีกครั้ง';
+                errorEl.classList.remove('hidden');
+                confirmBtn.disabled = false;
+                updateCopyModalSummary();
+            }
         }
 
         function escapeCsvCell(value) {
@@ -1685,6 +1991,24 @@
         document.getElementById('chart-mode-type').addEventListener('click', () => setChartMode('type'));
         document.getElementById('chart-mode-category').addEventListener('click', () => setChartMode('category'));
         document.getElementById('export-csv-btn').addEventListener('click', exportTransactionsToCSV);
+
+        // Event สำหรับ Modal ดึงบิลเดือนก่อน
+        document.getElementById('copy-recurring-btn').addEventListener('click', openCopyRecurringModal);
+        document.getElementById('copy-modal-close-btn').addEventListener('click', closeCopyRecurringModal);
+        document.getElementById('copy-modal-cancel-btn').addEventListener('click', closeCopyRecurringModal);
+        document.getElementById('copy-modal-confirm-btn').addEventListener('click', confirmCopyRecurringBills);
+        document.getElementById('copy-select-all').addEventListener('change', event => {
+            const isChecked = event.target.checked;
+            document.querySelectorAll('#copy-recurring-list input[type="checkbox"][data-copy-index]').forEach(cb => {
+                cb.checked = isChecked;
+            });
+            updateCopyModalSummary();
+        });
+        document.getElementById('copy-recurring-list').addEventListener('change', event => {
+            if (event.target.matches('input[type="checkbox"][data-copy-index]')) {
+                updateCopyModalSummary();
+            }
+        });
 
         // Event สำหรับแบนเนอร์แจ้งเตือนบิล
         document.getElementById('due-alert-banner').addEventListener('click', event => {
