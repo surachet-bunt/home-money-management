@@ -302,7 +302,7 @@
                         <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
                             📊 สรุปสัดส่วนการเงินในช่วงที่เลือก
                         </h2>
-                        <div class="inline-flex bg-slate-100 p-1 rounded-xl text-[11px] font-semibold">
+                        <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl text-[11px] font-semibold gap-0.5">
                             <button
                                 type="button"
                                 id="chart-mode-type"
@@ -317,9 +317,16 @@
                             >
                                 รายจ่ายตามหมวดหมู่
                             </button>
+                            <button
+                                type="button"
+                                id="chart-mode-trend"
+                                class="px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer"
+                            >
+                                ย้อนหลัง 6 เดือน
+                            </button>
                         </div>
                     </div>
-                    <div class="relative w-full h-48 md:h-52 flex justify-center items-center">
+                    <div class="relative w-full h-48 md:h-56 flex justify-center items-center">
                         <canvas id="financeChart"></canvas>
                     </div>
                 </section>
@@ -542,14 +549,20 @@
             'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
         ];
 
+        const THAI_SHORT_MONTH_NAMES = [
+            'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+            'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        ];
+
         let sbClient = null;
         let financeChart = null;
-        let chartMode = 'type'; // 'type' หรือ 'category'
+        let chartMode = 'type'; // 'type', 'category', หรือ 'trend'
         let currentUser = null;
         let currentTransactions = [];
         let currentPreviousTransactions = null;
         let currentReportPeriods = null;
         let fetchRequestId = 0;
+        let trendRequestId = 0;
         let supportsCategoryColumn = true;
         let dueBannerDismissed = false;
         let pendingCopyCandidates = [];
@@ -1362,7 +1375,6 @@
                 const targetMonthStr = String(pendingCopyTarget.month).padStart(2, '0');
                 closeCopyRecurringModal();
 
-                // สลับตัวกรองไปยังเดือนเป้าหมายเพื่อให้เห็นรายการที่เพิ่งคัดลอกมาทันที
                 document.getElementById('filter-year').value = targetYearStr;
                 document.getElementById('filter-month').value = targetMonthStr;
                 dueBannerDismissed = false;
@@ -1610,10 +1622,136 @@
             renderFinanceChart(transactions, summary);
         }
 
+        async function renderTrendBarChart() {
+            if (!currentUser || !sbClient || typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('financeChart');
+            if (!canvas) return;
+
+            const requestId = ++trendRequestId;
+
+            const now = new Date();
+            const selectedMonthVal = document.getElementById('filter-month').value;
+            const selectedYearVal = document.getElementById('filter-year').value;
+
+            const endYear = selectedYearVal === 'all' ? now.getFullYear() : Number(selectedYearVal);
+            const endMonth = selectedMonthVal === 'all' ? (now.getMonth() + 1) : Number(selectedMonthVal);
+
+            // สร้างรายการ 6 เดือนย้อนหลัง (เรียงจากเก่าสุด -> ใหม่สุด)
+            const months = [];
+            for (let i = 5; i >= 0; i -= 1) {
+                const d = new Date(Date.UTC(endYear, endMonth - 1 - i, 1));
+                const y = d.getUTCFullYear();
+                const m = d.getUTCMonth() + 1;
+                months.push({
+                    key: `${y}-${String(m).padStart(2, '0')}`,
+                    label: `${THAI_SHORT_MONTH_NAMES[m - 1]} ${String(y).slice(-2)}`,
+                    income: 0,
+                    expense: 0
+                });
+            }
+
+            const rangeStart = `${months[0].key}-01`;
+            const lastMonthParts = months[months.length - 1].key.split('-').map(Number);
+            const rangeEnd = getMonthPeriod(lastMonthParts[0], lastMonthParts[1]).end;
+
+            try {
+                const rows = await fetchTransactionsForRange(rangeStart, rangeEnd);
+                if (requestId !== trendRequestId || chartMode !== 'trend') return;
+
+                const monthMap = Object.fromEntries(months.map(m => [m.key, m]));
+                rows.forEach(item => {
+                    const monthKey = String(item.transaction_date || '').slice(0, 7);
+                    const bucket = monthMap[monthKey];
+                    if (!bucket) return;
+                    const amount = Number(item.amount) || 0;
+                    if (item.type === 'income') {
+                        bucket.income += amount;
+                    } else if (item.type === 'expense' || item.type === 'recurring') {
+                        bucket.expense += amount;
+                    }
+                });
+
+                if (financeChart) {
+                    financeChart.destroy();
+                }
+
+                const ctx = canvas.getContext('2d');
+                financeChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: months.map(m => m.label),
+                        datasets: [
+                            {
+                                label: 'รายรับ',
+                                data: months.map(m => m.income),
+                                backgroundColor: '#10b981',
+                                borderRadius: 6,
+                                barPercentage: 0.72,
+                                categoryPercentage: 0.7
+                            },
+                            {
+                                label: 'รายจ่ายรวม',
+                                data: months.map(m => m.expense),
+                                backgroundColor: '#f43f5e',
+                                borderRadius: 6,
+                                barPercentage: 0.72,
+                                categoryPercentage: 0.7
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    font: { family: 'Prompt', size: 11 },
+                                    usePointStyle: true,
+                                    boxWidth: 8,
+                                    padding: 12
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: context => `${context.dataset.label}: ${formatMoney(context.parsed.y)} บาท`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { family: 'Prompt', size: 11 }, color: '#64748b' }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { family: 'Prompt', size: 10 },
+                                    color: '#94a3b8',
+                                    callback: value => Number(value).toLocaleString('th-TH')
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Trend chart error:', error);
+            }
+        }
+
         function renderFinanceChart(transactions, summary) {
             if (typeof Chart === 'undefined') return;
             const canvas = document.getElementById('financeChart');
             if (!canvas) return;
+
+            if (chartMode === 'trend') {
+                renderTrendBarChart();
+                return;
+            }
+
             if (financeChart) {
                 financeChart.destroy();
             }
@@ -1715,16 +1853,12 @@
 
         function setChartMode(mode) {
             chartMode = mode;
-            const btnType = document.getElementById('chart-mode-type');
-            const btnCat = document.getElementById('chart-mode-category');
+            const activeClass = 'px-3 py-1 rounded-lg bg-white text-indigo-600 shadow-sm transition cursor-pointer';
+            const inactiveClass = 'px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer';
 
-            if (mode === 'type') {
-                btnType.className = 'px-3 py-1 rounded-lg bg-white text-indigo-600 shadow-sm transition cursor-pointer';
-                btnCat.className = 'px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer';
-            } else {
-                btnCat.className = 'px-3 py-1 rounded-lg bg-white text-indigo-600 shadow-sm transition cursor-pointer';
-                btnType.className = 'px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer';
-            }
+            document.getElementById('chart-mode-type').className = mode === 'type' ? activeClass : inactiveClass;
+            document.getElementById('chart-mode-category').className = mode === 'category' ? activeClass : inactiveClass;
+            document.getElementById('chart-mode-trend').className = mode === 'trend' ? activeClass : inactiveClass;
 
             renderFinanceChart(currentTransactions, summarizeTransactions(currentTransactions));
         }
@@ -1990,6 +2124,7 @@
         document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
         document.getElementById('chart-mode-type').addEventListener('click', () => setChartMode('type'));
         document.getElementById('chart-mode-category').addEventListener('click', () => setChartMode('category'));
+        document.getElementById('chart-mode-trend').addEventListener('click', () => setChartMode('trend'));
         document.getElementById('export-csv-btn').addEventListener('click', exportTransactionsToCSV);
 
         // Event สำหรับ Modal ดึงบิลเดือนก่อน
