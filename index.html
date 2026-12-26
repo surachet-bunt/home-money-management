@@ -919,7 +919,7 @@
             const yearSelect = document.getElementById('filter-year');
             const currentYear = new Date().getFullYear();
             yearSelect.innerHTML = '<option value="all">ทุกปี</option>';
-           for (let year = currentYear; year >= 2026; year -= 1) {
+           for (let year = currentYear + 1; year >= 2026; year -= 1) {
                 const option = document.createElement('option');
                 option.value = String(year);
                 option.textContent = String(year);
