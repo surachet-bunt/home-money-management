@@ -246,19 +246,31 @@
                             class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300"
                         >
                     </div>
-                    <div>
-                        <label for="amount" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                            จำนวนเงิน (บาท)
-                        </label>
-                        <input
-                            type="number"
-                            id="amount"
-                            step="0.01"
-                            min="0"
-                            required
-                            placeholder="0.00"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300"
-                        >
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="amount" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                                จำนวนเงิน (บาท)
+                            </label>
+                            <input
+                                type="number"
+                                id="amount"
+                                step="0.01"
+                                min="0"
+                                required
+                                placeholder="0.00"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300"
+                            >
+                        </div>
+                        <div>
+                            <label for="payment_method" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                                ช่องทางการชำระเงิน
+                            </label>
+                            <select
+                                id="payment_method"
+                                required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300"
+                            ></select>
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -363,25 +375,32 @@
                         </div>
                     </div>
 
-                    <!-- แถบค้นหาและกรองตามหมวดหมู่ -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-3">
+                    <!-- แถบค้นหาและกรองตามหมวดหมู่/ช่องทางชำระเงิน -->
+                    <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2 mb-3">
                         <div class="relative flex-1">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">🔍</span>
                             <input
                                 type="text"
                                 id="search-input"
                                 aria-label="ค้นหาชื่อรายการ"
-                                placeholder="ค้นหาชื่อรายการ หรือหมวดหมู่..."
+                                placeholder="ค้นหาชื่อรายการ, หมวดหมู่ หรือช่องทาง..."
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-8 pr-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
                             >
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <select
                                 id="filter-category"
                                 aria-label="กรองตามหมวดหมู่"
-                                class="flex-1 sm:w-52 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 cursor-pointer"
+                                class="flex-1 sm:w-44 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 cursor-pointer"
                             >
                                 <option value="all">🏷️ ทุกหมวดหมู่</option>
+                            </select>
+                            <select
+                                id="filter-payment"
+                                aria-label="กรองตามช่องทางการชำระเงิน"
+                                class="flex-1 sm:w-44 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 cursor-pointer"
+                            >
+                                <option value="all">💳 ทุกช่องทาง</option>
                             </select>
                             <button
                                 type="button"
@@ -398,7 +417,7 @@
                             <thead class="bg-white border-b border-slate-100 sticky top-0 z-10 shadow-[0_1px_0_0_rgba(241,245,249,1)]">
                                 <tr class="text-slate-400 text-[11px] uppercase tracking-wider">
                                     <th class="pb-2.5 font-semibold">วันที่</th>
-                                    <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่</th>
+                                    <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่ / ช่องทาง</th>
                                     <th class="pb-2.5 font-semibold">ประเภท</th>
                                     <th class="pb-2.5 font-semibold text-right">จำนวนเงิน</th>
                                     <th class="pb-2.5 font-semibold text-center w-40">จัดการ</th>
@@ -544,6 +563,15 @@
             recurring: ['utilities', 'internet', 'rent', 'insurance', 'other_expense']
         };
 
+        // ข้อมูลช่องทางการชำระเงิน
+        const PAYMENT_METHOD_MAP = {
+            bank_transfer: { label: 'โอนผ่านธนาคาร', icon: '🏦', badgeClass: 'text-sky-700 bg-sky-50 border-sky-200/70' },
+            auto_debit: { label: 'หักบัญชีอัตโนมัติ', icon: '🔄', badgeClass: 'text-violet-700 bg-violet-50 border-violet-200/70' },
+            truemoney: { label: 'Truemoney', icon: '🧡', badgeClass: 'text-orange-700 bg-orange-50 border-orange-200/70' },
+            truemoney_credit: { label: 'เครดิต Truemoney', icon: '💳', badgeClass: 'text-amber-700 bg-amber-50 border-amber-200/70' },
+            other: { label: 'อื่นๆ', icon: '💠', badgeClass: 'text-slate-600 bg-slate-100 border-slate-200/70' }
+        };
+
         const THAI_MONTH_NAMES = [
             'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
             'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
@@ -564,6 +592,7 @@
         let fetchRequestId = 0;
         let trendRequestId = 0;
         let supportsCategoryColumn = true;
+        let supportsPaymentMethodColumn = true;
         let dueBannerDismissed = false;
         let pendingCopyCandidates = [];
         let pendingCopyTarget = null;
@@ -609,6 +638,27 @@
                     categoryEl.appendChild(opt);
                 }
                 categoryEl.value = selectedCategory;
+            }
+        }
+
+        function populatePaymentMethodOptions() {
+            const formSelect = document.getElementById('payment_method');
+            const filterSelect = document.getElementById('filter-payment');
+
+            const optionsHtml = Object.entries(PAYMENT_METHOD_MAP)
+                .map(([key, info]) => `<option value="${key}">${info.icon} ${info.label}</option>`)
+                .join('');
+
+            if (formSelect) {
+                const currentVal = formSelect.value || 'bank_transfer';
+                formSelect.innerHTML = optionsHtml;
+                formSelect.value = PAYMENT_METHOD_MAP[currentVal] ? currentVal : 'bank_transfer';
+            }
+
+            if (filterSelect) {
+                const currentFilterVal = filterSelect.value || 'all';
+                filterSelect.innerHTML = `<option value="all">💳 ทุกช่องทาง</option>${optionsHtml}`;
+                filterSelect.value = currentFilterVal;
             }
         }
 
@@ -919,7 +969,7 @@
             const yearSelect = document.getElementById('filter-year');
             const currentYear = new Date().getFullYear();
             yearSelect.innerHTML = '<option value="all">ทุกปี</option>';
-           for (let year = currentYear + 1; year >= 2026; year -= 1) {
+            for (let year = currentYear + 1; year >= 2026; year -= 1) {
                 const option = document.createElement('option');
                 option.value = String(year);
                 option.textContent = String(year);
@@ -989,6 +1039,7 @@
                     appContainer.classList.remove('hidden');
                     populateYearOptions();
                     updateCategoryOptions();
+                    populatePaymentMethodOptions();
                     populateCategoryFilterOptions();
 
                     const now = new Date();
@@ -1075,9 +1126,11 @@
             let allRows = [];
 
             while (true) {
-                const selectColumns = supportsCategoryColumn
-                    ? 'id, type, category, description, amount, transaction_date, due_date'
-                    : 'id, type, description, amount, transaction_date, due_date';
+                const cols = ['id', 'type'];
+                if (supportsCategoryColumn) cols.push('category');
+                if (supportsPaymentMethodColumn) cols.push('payment_method');
+                cols.push('description', 'amount', 'transaction_date', 'due_date');
+                const selectColumns = cols.join(', ');
 
                 let query = sbClient
                     .from('transactions')
@@ -1093,8 +1146,13 @@
                 const { data, error } = await query;
 
                 if (error) {
-                    if (supportsCategoryColumn && String(error.message || '').includes('category')) {
+                    const errMsg = String(error.message || '');
+                    if (supportsCategoryColumn && errMsg.includes('category')) {
                         supportsCategoryColumn = false;
+                        continue;
+                    }
+                    if (supportsPaymentMethodColumn && errMsg.includes('payment_method')) {
+                        supportsPaymentMethodColumn = false;
                         continue;
                     }
                     throw error;
@@ -1140,9 +1198,10 @@
         function getFilteredTransactions(transactions) {
             const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             const selectedCategory = document.getElementById('filter-category')?.value || 'all';
+            const selectedPayment = document.getElementById('filter-payment')?.value || 'all';
             const clearBtn = document.getElementById('clear-filters-btn');
 
-            const isFiltered = searchQuery.length > 0 || selectedCategory !== 'all';
+            const isFiltered = searchQuery.length > 0 || selectedCategory !== 'all' || selectedPayment !== 'all';
             if (clearBtn) {
                 clearBtn.classList.toggle('hidden', !isFiltered);
             }
@@ -1154,16 +1213,27 @@
             const filtered = transactions.filter(item => {
                 const catKey = item.category || getDefaultCategoryForType(item.type);
                 const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป' };
+                const payKey = item.payment_method || 'bank_transfer';
+                const payInfo = PAYMENT_METHOD_MAP[payKey] || PAYMENT_METHOD_MAP.other;
 
                 if (selectedCategory !== 'all' && catKey !== selectedCategory) {
+                    return false;
+                }
+                if (selectedPayment !== 'all' && payKey !== selectedPayment) {
                     return false;
                 }
 
                 if (searchQuery) {
                     const desc = String(item.description || '').toLowerCase();
                     const catLabel = String(catInfo.label || '').toLowerCase();
+                    const payLabel = String(payInfo.label || '').toLowerCase();
                     const dateStr = String(item.transaction_date || '').toLowerCase();
-                    return desc.includes(searchQuery) || catLabel.includes(searchQuery) || dateStr.includes(searchQuery);
+                    return (
+                        desc.includes(searchQuery) ||
+                        catLabel.includes(searchQuery) ||
+                        payLabel.includes(searchQuery) ||
+                        dateStr.includes(searchQuery)
+                    );
                 }
 
                 return true;
@@ -1263,6 +1333,7 @@
                     return {
                         type: 'recurring',
                         category: item.category || getDefaultCategoryForType('recurring'),
+                        payment_method: item.payment_method || 'bank_transfer',
                         description: item.description,
                         amount: Number(item.amount) || 0,
                         transaction_date: addOneMonthISO(item.transaction_date),
@@ -1278,6 +1349,7 @@
                 const listEl = document.getElementById('copy-recurring-list');
                 listEl.innerHTML = pendingCopyCandidates.map((item, idx) => {
                     const catInfo = CATEGORY_MAP[item.category] || { icon: '🏷️', label: 'ทั่วไป' };
+                    const payInfo = PAYMENT_METHOD_MAP[item.payment_method] || PAYMENT_METHOD_MAP.other;
                     const dupBadge = item.isDuplicate
                         ? '<span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">มีแล้วในเดือนนี้</span>'
                         : '';
@@ -1299,7 +1371,7 @@
                                         ${dupBadge}
                                     </div>
                                     <div class="text-[11px] text-slate-400 mt-0.5">
-                                        ${catInfo.icon} ${escapeHtml(catInfo.label)} · วันที่ ${escapeHtml(item.transaction_date)}${dueInfo}
+                                        ${catInfo.icon} ${escapeHtml(catInfo.label)} · ${payInfo.icon} ${escapeHtml(payInfo.label)} · วันที่ ${escapeHtml(item.transaction_date)}${dueInfo}
                                     </div>
                                 </div>
                             </div>
@@ -1338,7 +1410,7 @@
             confirmBtn.textContent = 'กำลังคัดลอก...';
             errorEl.classList.add('hidden');
 
-            const itemsToInsert = checkboxes.map(cb => {
+            const buildInsertRows = () => checkboxes.map(cb => {
                 const candidate = pendingCopyCandidates[Number(cb.dataset.copyIndex)];
                 const row = {
                     type: candidate.type,
@@ -1351,22 +1423,35 @@
                 if (supportsCategoryColumn) {
                     row.category = candidate.category;
                 }
+                if (supportsPaymentMethodColumn) {
+                    row.payment_method = candidate.payment_method;
+                }
                 return row;
             });
 
             try {
                 let result = await sbClient
                     .from('transactions')
-                    .insert(itemsToInsert)
+                    .insert(buildInsertRows())
                     .select('id');
 
-                if (result.error && supportsCategoryColumn && String(result.error.message || '').includes('category')) {
-                    supportsCategoryColumn = false;
-                    const fallbackItems = itemsToInsert.map(({ category, ...rest }) => rest);
-                    result = await sbClient
-                        .from('transactions')
-                        .insert(fallbackItems)
-                        .select('id');
+                if (result.error) {
+                    const errMsg = String(result.error.message || '');
+                    let retried = false;
+                    if (supportsCategoryColumn && errMsg.includes('category')) {
+                        supportsCategoryColumn = false;
+                        retried = true;
+                    }
+                    if (supportsPaymentMethodColumn && errMsg.includes('payment_method')) {
+                        supportsPaymentMethodColumn = false;
+                        retried = true;
+                    }
+                    if (retried) {
+                        result = await sbClient
+                            .from('transactions')
+                            .insert(buildInsertRows())
+                            .select('id');
+                    }
                 }
 
                 if (result.error) throw result.error;
@@ -1415,7 +1500,7 @@
                 recurring: 'ค่าใช้จ่ายรายเดือน'
             };
 
-            const headers = ['วันที่', 'ชื่อรายการ', 'ประเภท', 'หมวดหมู่', 'จำนวนเงิน (บาท)', 'วันครบกำหนดชำระ'];
+            const headers = ['วันที่', 'ชื่อรายการ', 'ประเภท', 'หมวดหมู่', 'ช่องทางการชำระเงิน', 'จำนวนเงิน (บาท)', 'วันครบกำหนดชำระ'];
             const rows = filtered.map(item => {
                 const isIncome = item.type === 'income';
                 const amount = Number(item.amount);
@@ -1423,12 +1508,15 @@
                 const signedAmount = (isIncome ? safeAmount : -safeAmount).toFixed(2);
                 const catKey = item.category || getDefaultCategoryForType(item.type);
                 const catLabel = (CATEGORY_MAP[catKey] && CATEGORY_MAP[catKey].label) || 'ทั่วไป';
+                const payKey = item.payment_method || 'bank_transfer';
+                const payLabel = (PAYMENT_METHOD_MAP[payKey] && PAYMENT_METHOD_MAP[payKey].label) || 'โอนผ่านธนาคาร';
 
                 return [
                     item.transaction_date || '',
                     item.description || '',
                     typeNames[item.type] || 'รายจ่ายทั่วไป',
                     catLabel,
+                    payLabel,
                     signedAmount,
                     item.due_date || '-'
                 ].map(escapeCsvCell).join(',');
@@ -1483,6 +1571,10 @@
                 const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป', icon: '🏷️' };
                 const categoryBadge = `<span class="inline-flex items-center gap-1 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md font-medium">${catInfo.icon} ${escapeHtml(catInfo.label)}</span>`;
 
+                const payKey = item.payment_method || 'bank_transfer';
+                const payInfo = PAYMENT_METHOD_MAP[payKey] || PAYMENT_METHOD_MAP.other;
+                const paymentBadge = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md font-medium border ${payInfo.badgeClass}">${payInfo.icon} ${escapeHtml(payInfo.label)}</span>`;
+
                 let dueHtml = '';
                 if (item.due_date) {
                     const dueStatus = getDueStatus(item.due_date);
@@ -1515,6 +1607,7 @@
                             <div class="font-medium text-slate-700">${safeDescription}</div>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 ${categoryBadge}
+                                ${paymentBadge}
                                 ${dueHtml}
                             </div>
                         </td>
@@ -1549,7 +1642,7 @@
 
             if (rowsHtml.length === 0) {
                 const emptyText = isFiltered
-                    ? 'ไม่พบรายการที่ตรงกับคำค้นหาหรือหมวดหมู่ที่เลือก'
+                    ? 'ไม่พบรายการที่ตรงกับคำค้นหาหรือตัวกรองที่เลือก'
                     : 'ยังไม่มีข้อมูลในระบบช่วงเวลานี้';
                 listEl.innerHTML = `
                     <tr>
@@ -1636,7 +1729,6 @@
             const endYear = selectedYearVal === 'all' ? now.getFullYear() : Number(selectedYearVal);
             const endMonth = selectedMonthVal === 'all' ? (now.getMonth() + 1) : Number(selectedMonthVal);
 
-            // สร้างรายการ 6 เดือนย้อนหลัง (เรียงจากเก่าสุด -> ใหม่สุด)
             const months = [];
             for (let i = 5; i >= 0; i -= 1) {
                 const d = new Date(Date.UTC(endYear, endMonth - 1 - i, 1));
@@ -1872,6 +1964,11 @@
             updateCategoryOptions(item.category || getDefaultCategoryForType(item.type));
             document.getElementById('description').value = item.description || '';
             document.getElementById('amount').value = item.amount;
+
+            const payMethodEl = document.getElementById('payment_method');
+            const payKey = item.payment_method || 'bank_transfer';
+            payMethodEl.value = PAYMENT_METHOD_MAP[payKey] ? payKey : 'other';
+
             document.getElementById('date').value = item.transaction_date;
             document.getElementById('due_date').value = item.due_date || '';
 
@@ -1984,6 +2081,7 @@
             document.getElementById('transaction-form').reset();
             document.getElementById('edit-id').value = '';
             updateCategoryOptions();
+            document.getElementById('payment_method').value = 'bank_transfer';
             document.getElementById('form-icon').textContent = '➕';
             document.getElementById('form-title-text').textContent = 'บันทึกรายการใหม่';
 
@@ -2011,6 +2109,7 @@
             const formError = document.getElementById('form-error');
             const type = document.getElementById('type').value;
             const category = document.getElementById('category').value;
+            const paymentMethod = document.getElementById('payment_method').value;
             const description = document.getElementById('description').value.trim();
             const amount = Number(document.getElementById('amount').value);
             const transactionDate = document.getElementById('date').value;
@@ -2037,55 +2136,60 @@
                 return;
             }
 
-            const itemData = {
-                type,
-                description,
-                amount,
-                transaction_date: transactionDate,
-                due_date: dueDate,
-                user_id: currentUser.id
+            const buildPayload = () => {
+                const payload = {
+                    type,
+                    description,
+                    amount,
+                    transaction_date: transactionDate,
+                    due_date: dueDate,
+                    user_id: currentUser.id
+                };
+                if (supportsCategoryColumn) {
+                    payload.category = category;
+                }
+                if (supportsPaymentMethodColumn) {
+                    payload.payment_method = paymentMethod;
+                }
+                return payload;
             };
 
-            if (supportsCategoryColumn) {
-                itemData.category = category;
-            }
+            const executeSave = async payload => {
+                if (editId) {
+                    return sbClient
+                        .from('transactions')
+                        .update(payload)
+                        .eq('id', queryId)
+                        .eq('user_id', currentUser.id)
+                        .select('id');
+                }
+                return sbClient
+                    .from('transactions')
+                    .insert([payload])
+                    .select('id');
+            };
 
             submitBtn.disabled = true;
             submitBtn.textContent = 'กำลังบันทึก...';
             formError.classList.add('hidden');
 
             try {
-                let result;
-                if (editId) {
-                    result = await sbClient
-                        .from('transactions')
-                        .update(itemData)
-                        .eq('id', queryId)
-                        .eq('user_id', currentUser.id)
-                        .select('id');
-                } else {
-                    result = await sbClient
-                        .from('transactions')
-                        .insert([itemData])
-                        .select('id');
-                }
+                let result = await executeSave(buildPayload());
 
-                // Fallback อัตโนมัติหากยังไม่ได้รัน SQL เพิ่มคอลัมน์ category
-                if (result.error && supportsCategoryColumn && String(result.error.message || '').includes('category')) {
-                    supportsCategoryColumn = false;
-                    delete itemData.category;
-                    if (editId) {
-                        result = await sbClient
-                            .from('transactions')
-                            .update(itemData)
-                            .eq('id', queryId)
-                            .eq('user_id', currentUser.id)
-                            .select('id');
-                    } else {
-                        result = await sbClient
-                            .from('transactions')
-                            .insert([itemData])
-                            .select('id');
+                // Fallback อัตโนมัติหากยังไม่ได้รัน SQL เพิ่มคอลัมน์ category หรือ payment_method
+                if (result.error) {
+                    const errMsg = String(result.error.message || '');
+                    let retried = false;
+                    if (supportsCategoryColumn && errMsg.includes('category')) {
+                        supportsCategoryColumn = false;
+                        retried = true;
+                    }
+                    if (supportsPaymentMethodColumn && errMsg.includes('payment_method')) {
+                        supportsPaymentMethodColumn = false;
+                        retried = true;
+                    }
+                    if (retried) {
+                        result = await executeSave(buildPayload());
                     }
                 }
 
@@ -2163,16 +2267,20 @@
             }
         });
 
-        // Event สำหรับช่องค้นหาและกรองตามหมวดหมู่
+        // Event สำหรับช่องค้นหาและกรองตามหมวดหมู่/ช่องทางชำระเงิน
         document.getElementById('search-input').addEventListener('input', () => {
             renderTransactionTable(currentTransactions);
         });
         document.getElementById('filter-category').addEventListener('change', () => {
             renderTransactionTable(currentTransactions);
         });
+        document.getElementById('filter-payment').addEventListener('change', () => {
+            renderTransactionTable(currentTransactions);
+        });
         document.getElementById('clear-filters-btn').addEventListener('click', () => {
             document.getElementById('search-input').value = '';
             document.getElementById('filter-category').value = 'all';
+            document.getElementById('filter-payment').value = 'all';
             renderTransactionTable(currentTransactions);
         });
 
@@ -2190,6 +2298,7 @@
         });
 
         updateCategoryOptions();
+        populatePaymentMethodOptions();
         populateCategoryFilterOptions();
         checkUser();
     </script>
