@@ -331,6 +331,13 @@
                         </button>
                         <button
                             type="button"
+                            id="chart-mode-payment"
+                            class="px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer"
+                        >
+                            ตามช่องทางชำระเงิน
+                        </button>
+                        <button
+                            type="button"
                             id="chart-mode-trend"
                             class="px-3 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer"
                         >
@@ -344,7 +351,7 @@
             </section>
         </div>
 
-        <!-- แถวล่าง: ส่วนตารางประวัติรายการ (Full Width) -->
+        <!-- แถวล่าง: ส่วนตารางประวัติรายการ (Full Width และปลดล็อกความสูง) -->
         <section class="bg-white p-5 rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.02)] border border-white flex flex-col">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b border-slate-100 pb-3">
                 <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -413,9 +420,9 @@
                 </div>
             </div>
 
-                        <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[680px]">
-                        <thead class="bg-white border-b border-slate-100">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[680px]">
+                    <thead class="bg-white border-b border-slate-100">
                         <tr class="text-slate-400 text-[11px] uppercase tracking-wider">
                             <th class="pb-2.5 font-semibold w-28">วันที่</th>
                             <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่ / ช่องทาง</th>
@@ -564,11 +571,11 @@
 
         // ข้อมูลช่องทางการชำระเงิน
         const PAYMENT_METHOD_MAP = {
-            bank_transfer: { label: 'โอนผ่านธนาคาร', icon: '🏦', badgeClass: 'text-sky-700 bg-sky-50 border-sky-200/70' },
-            auto_debit: { label: 'หักบัญชีอัตโนมัติ', icon: '🔄', badgeClass: 'text-violet-700 bg-violet-50 border-violet-200/70' },
-            truemoney: { label: 'Truemoney', icon: '🧡', badgeClass: 'text-orange-700 bg-orange-50 border-orange-200/70' },
-            truemoney_credit: { label: 'เครดิต Truemoney', icon: '💳', badgeClass: 'text-amber-700 bg-amber-50 border-amber-200/70' },
-            other: { label: 'อื่นๆ', icon: '💠', badgeClass: 'text-slate-600 bg-slate-100 border-slate-200/70' }
+            bank_transfer: { label: 'โอนผ่านธนาคาร', icon: '🏦', color: '#0ea5e9', badgeClass: 'text-sky-700 bg-sky-50 border-sky-200/70' },
+            auto_debit: { label: 'หักบัญชีอัตโนมัติ', icon: '🔄', color: '#8b5cf6', badgeClass: 'text-violet-700 bg-violet-50 border-violet-200/70' },
+            truemoney: { label: 'Truemoney', icon: '🧡', color: '#f97316', badgeClass: 'text-orange-700 bg-orange-50 border-orange-200/70' },
+            truemoney_credit: { label: 'เครดิต Truemoney', icon: '💳', color: '#f59e0b', badgeClass: 'text-amber-700 bg-amber-50 border-amber-200/70' },
+            other: { label: 'อื่นๆ', icon: '💠', color: '#94a3b8', badgeClass: 'text-slate-600 bg-slate-100 border-slate-200/70' }
         };
 
         const THAI_MONTH_NAMES = [
@@ -583,7 +590,7 @@
 
         let sbClient = null;
         let financeChart = null;
-        let chartMode = 'type'; // 'type', 'category', หรือ 'trend'
+        let chartMode = 'type'; // 'type', 'category', 'payment', หรือ 'trend'
         let currentUser = null;
         let currentTransactions = [];
         let currentPreviousTransactions = null;
@@ -1849,6 +1856,64 @@
 
             const ctx = canvas.getContext('2d');
 
+            if (chartMode === 'payment') {
+                const paymentTotals = {};
+                transactions.forEach(item => {
+                    if (item.type === 'expense' || item.type === 'recurring') {
+                        const payKey = item.payment_method || 'bank_transfer';
+                        const amount = Number(item.amount) || 0;
+                        if (amount > 0) {
+                            paymentTotals[payKey] = (paymentTotals[payKey] || 0) + amount;
+                        }
+                    }
+                });
+
+                const keys = Object.keys(paymentTotals);
+                const hasData = keys.length > 0;
+
+                financeChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: hasData
+                            ? keys.map(k => {
+                                const p = PAYMENT_METHOD_MAP[k] || PAYMENT_METHOD_MAP.other;
+                                return `${p.icon} ${p.label}`;
+                            })
+                            : ['ไม่มีข้อมูลรายจ่ายในช่วงนี้'],
+                        datasets: [{
+                            data: hasData ? keys.map(k => paymentTotals[k]) : [1],
+                            backgroundColor: hasData
+                                ? keys.map(k => (PAYMENT_METHOD_MAP[k] && PAYMENT_METHOD_MAP[k].color) || '#94a3b8')
+                                : ['#e2e8f0'],
+                            borderWidth: 0,
+                            hoverOffset: hasData ? 4 : 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    font: { family: 'Prompt', size: 11 },
+                                    usePointStyle: true,
+                                    padding: 14
+                                }
+                            },
+                            tooltip: {
+                                enabled: hasData,
+                                callbacks: {
+                                    label: context => `${context.label}: ${formatMoney(context.parsed)} บาท`
+                                }
+                            }
+                        },
+                        cutout: '68%'
+                    }
+                });
+                return;
+            }
+
             if (chartMode === 'category') {
                 const categoryTotals = {};
                 transactions.forEach(item => {
@@ -1894,7 +1959,12 @@
                                     padding: 14
                                 }
                             },
-                            tooltip: { enabled: hasData }
+                            tooltip: {
+                                enabled: hasData,
+                                callbacks: {
+                                    label: context => `${context.label}: ${formatMoney(context.parsed)} บาท`
+                                }
+                            }
                         },
                         cutout: '68%'
                     }
@@ -1935,7 +2005,12 @@
                                 padding: 16
                             }
                         },
-                        tooltip: { enabled: hasData }
+                        tooltip: {
+                            enabled: hasData,
+                            callbacks: {
+                                label: context => `${context.label}: ${formatMoney(context.parsed)} บาท`
+                            }
+                        }
                     },
                     cutout: '68%'
                 }
@@ -1949,6 +2024,7 @@
 
             document.getElementById('chart-mode-type').className = mode === 'type' ? activeClass : inactiveClass;
             document.getElementById('chart-mode-category').className = mode === 'category' ? activeClass : inactiveClass;
+            document.getElementById('chart-mode-payment').className = mode === 'payment' ? activeClass : inactiveClass;
             document.getElementById('chart-mode-trend').className = mode === 'trend' ? activeClass : inactiveClass;
 
             renderFinanceChart(currentTransactions, summarizeTransactions(currentTransactions));
@@ -2227,6 +2303,7 @@
         document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
         document.getElementById('chart-mode-type').addEventListener('click', () => setChartMode('type'));
         document.getElementById('chart-mode-category').addEventListener('click', () => setChartMode('category'));
+        document.getElementById('chart-mode-payment').addEventListener('click', () => setChartMode('payment'));
         document.getElementById('chart-mode-trend').addEventListener('click', () => setChartMode('trend'));
         document.getElementById('export-csv-btn').addEventListener('click', exportTransactionsToCSV);
 
