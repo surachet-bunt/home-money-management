@@ -351,7 +351,7 @@
             </section>
         </div>
 
-        <!-- แถวล่าง: ส่วนตารางประวัติรายการ (Full Width และปลดล็อกความสูง) -->
+        <!-- แถวล่าง: ส่วนตารางประวัติรายการ (Full Width, ปลดล็อกความสูง, และคลิกหัวตารางเพื่อ Sort ได้) -->
         <section class="bg-white p-5 rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.02)] border border-white flex flex-col">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b border-slate-100 pb-3">
                 <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -422,12 +422,48 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[680px]">
-                    <thead class="bg-white border-b border-slate-100">
+                    <thead id="transaction-table-head" class="bg-white border-b border-slate-100 select-none">
                         <tr class="text-slate-400 text-[11px] uppercase tracking-wider">
-                            <th class="pb-2.5 font-semibold w-28">วันที่</th>
-                            <th class="pb-2.5 font-semibold">รายการ / หมวดหมู่ / ช่องทาง</th>
-                            <th class="pb-2.5 font-semibold w-28">ประเภท</th>
-                            <th class="pb-2.5 font-semibold text-right w-36">จำนวนเงิน</th>
+                            <th class="pb-2.5 font-semibold w-28">
+                                <button
+                                    type="button"
+                                    data-sort-field="date"
+                                    class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 transition cursor-pointer uppercase tracking-wider font-semibold"
+                                >
+                                    <span>วันที่</span>
+                                    <span data-sort-icon="date" class="text-[10px]">↓</span>
+                                </button>
+                            </th>
+                            <th class="pb-2.5 font-semibold">
+                                <button
+                                    type="button"
+                                    data-sort-field="description"
+                                    class="inline-flex items-center gap-1 hover:text-slate-700 transition cursor-pointer uppercase tracking-wider font-semibold"
+                                >
+                                    <span>รายการ / หมวดหมู่ / ช่องทาง</span>
+                                    <span data-sort-icon="description" class="text-[10px] opacity-40">↕</span>
+                                </button>
+                            </th>
+                            <th class="pb-2.5 font-semibold w-28">
+                                <button
+                                    type="button"
+                                    data-sort-field="type"
+                                    class="inline-flex items-center gap-1 hover:text-slate-700 transition cursor-pointer uppercase tracking-wider font-semibold"
+                                >
+                                    <span>ประเภท</span>
+                                    <span data-sort-icon="type" class="text-[10px] opacity-40">↕</span>
+                                </button>
+                            </th>
+                            <th class="pb-2.5 font-semibold text-right w-36">
+                                <button
+                                    type="button"
+                                    data-sort-field="amount"
+                                    class="inline-flex items-center justify-end gap-1 ml-auto hover:text-slate-700 transition cursor-pointer uppercase tracking-wider font-semibold"
+                                >
+                                    <span>จำนวนเงิน</span>
+                                    <span data-sort-icon="amount" class="text-[10px] opacity-40">↕</span>
+                                </button>
+                            </th>
                             <th class="pb-2.5 font-semibold text-center w-44">จัดการ</th>
                         </tr>
                     </thead>
@@ -602,6 +638,8 @@
         let dueBannerDismissed = false;
         let pendingCopyCandidates = [];
         let pendingCopyTarget = null;
+        let sortField = 'date'; // 'date', 'description', 'type', 'amount'
+        let sortDirection = 'desc'; // 'asc' หรือ 'desc'
 
         try {
             if (
@@ -1201,6 +1239,68 @@
             }
         }
 
+        // === ระบบเรียงลำดับตาราง (Table Sorting) ===
+        function sortTransactionsList(transactions) {
+            const typeOrder = { income: 1, expense: 2, recurring: 3 };
+            const dir = sortDirection === 'asc' ? 1 : -1;
+
+            return [...transactions].sort((a, b) => {
+                let cmp = 0;
+                if (sortField === 'date') {
+                    const dateA = String(a.transaction_date || '');
+                    const dateB = String(b.transaction_date || '');
+                    cmp = dateA.localeCompare(dateB);
+                } else if (sortField === 'description') {
+                    const descA = String(a.description || '');
+                    const descB = String(b.description || '');
+                    cmp = descA.localeCompare(descB, 'th');
+                } else if (sortField === 'type') {
+                    cmp = (typeOrder[a.type] || 99) - (typeOrder[b.type] || 99);
+                } else if (sortField === 'amount') {
+                    const amtA = Number(a.amount) || 0;
+                    const amtB = Number(b.amount) || 0;
+                    cmp = amtA - amtB;
+                }
+
+                if (cmp !== 0) return cmp * dir;
+                return (Number(b.id) || 0) - (Number(a.id) || 0);
+            });
+        }
+
+        function updateSortHeadersUI() {
+            const buttons = document.querySelectorAll('#transaction-table-head button[data-sort-field]');
+            buttons.forEach(btn => {
+                const field = btn.dataset.sortField;
+                const iconEl = btn.querySelector(`[data-sort-icon="${field}"]`);
+                const isActive = field === sortField;
+
+                btn.classList.toggle('text-indigo-600', isActive);
+                btn.classList.toggle('hover:text-indigo-700', isActive);
+                btn.classList.toggle('hover:text-slate-700', !isActive);
+
+                if (iconEl) {
+                    if (isActive) {
+                        iconEl.textContent = sortDirection === 'asc' ? '↑' : '↓';
+                        iconEl.classList.remove('opacity-40');
+                    } else {
+                        iconEl.textContent = '↕';
+                        iconEl.classList.add('opacity-40');
+                    }
+                }
+            });
+        }
+
+        function handleSortChange(field) {
+            if (sortField === field) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortField = field;
+                sortDirection = (field === 'date' || field === 'amount') ? 'desc' : 'asc';
+            }
+            updateSortHeadersUI();
+            renderTransactionTable(currentTransactions);
+        }
+
         function getFilteredTransactions(transactions) {
             const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             const selectedCategory = document.getElementById('filter-category')?.value || 'all';
@@ -1212,40 +1312,41 @@
                 clearBtn.classList.toggle('hidden', !isFiltered);
             }
 
-            if (!isFiltered) {
-                return { filtered: transactions, isFiltered: false };
-            }
+            const baseList = !isFiltered
+                ? transactions
+                : transactions.filter(item => {
+                    const catKey = item.category || getDefaultCategoryForType(item.type);
+                    const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป' };
+                    const payKey = item.payment_method || 'bank_transfer';
+                    const payInfo = PAYMENT_METHOD_MAP[payKey] || PAYMENT_METHOD_MAP.other;
 
-            const filtered = transactions.filter(item => {
-                const catKey = item.category || getDefaultCategoryForType(item.type);
-                const catInfo = CATEGORY_MAP[catKey] || { label: 'ทั่วไป' };
-                const payKey = item.payment_method || 'bank_transfer';
-                const payInfo = PAYMENT_METHOD_MAP[payKey] || PAYMENT_METHOD_MAP.other;
+                    if (selectedCategory !== 'all' && catKey !== selectedCategory) {
+                        return false;
+                    }
+                    if (selectedPayment !== 'all' && payKey !== selectedPayment) {
+                        return false;
+                    }
 
-                if (selectedCategory !== 'all' && catKey !== selectedCategory) {
-                    return false;
-                }
-                if (selectedPayment !== 'all' && payKey !== selectedPayment) {
-                    return false;
-                }
+                    if (searchQuery) {
+                        const desc = String(item.description || '').toLowerCase();
+                        const catLabel = String(catInfo.label || '').toLowerCase();
+                        const payLabel = String(payInfo.label || '').toLowerCase();
+                        const dateStr = String(item.transaction_date || '').toLowerCase();
+                        return (
+                            desc.includes(searchQuery) ||
+                            catLabel.includes(searchQuery) ||
+                            payLabel.includes(searchQuery) ||
+                            dateStr.includes(searchQuery)
+                        );
+                    }
 
-                if (searchQuery) {
-                    const desc = String(item.description || '').toLowerCase();
-                    const catLabel = String(catInfo.label || '').toLowerCase();
-                    const payLabel = String(payInfo.label || '').toLowerCase();
-                    const dateStr = String(item.transaction_date || '').toLowerCase();
-                    return (
-                        desc.includes(searchQuery) ||
-                        catLabel.includes(searchQuery) ||
-                        payLabel.includes(searchQuery) ||
-                        dateStr.includes(searchQuery)
-                    );
-                }
+                    return true;
+                });
 
-                return true;
-            });
-
-            return { filtered, isFiltered: true };
+            return {
+                filtered: sortTransactionsList(baseList),
+                isFiltered
+            };
         }
 
         // === ฟีเจอร์ทำซ้ำบิลเดือนที่แล้ว (Copy Recurring Bills) ===
@@ -1550,6 +1651,7 @@
             const paginationEl = document.getElementById('transaction-pagination');
             const itemCountEl = document.getElementById('item-count');
 
+            updateSortHeadersUI();
             const { filtered, isFiltered } = getFilteredTransactions(transactions);
 
             itemCountEl.textContent = isFiltered
@@ -2306,6 +2408,13 @@
         document.getElementById('chart-mode-payment').addEventListener('click', () => setChartMode('payment'));
         document.getElementById('chart-mode-trend').addEventListener('click', () => setChartMode('trend'));
         document.getElementById('export-csv-btn').addEventListener('click', exportTransactionsToCSV);
+
+        // Event สำหรับคลิกหัวตารางเพื่อเรียงลำดับ (Table Sorting)
+        document.getElementById('transaction-table-head').addEventListener('click', event => {
+            const sortBtn = event.target.closest('button[data-sort-field]');
+            if (!sortBtn) return;
+            handleSortChange(sortBtn.dataset.sortField);
+        });
 
         // Event สำหรับ Modal ดึงบิลเดือนก่อน
         document.getElementById('copy-recurring-btn').addEventListener('click', openCopyRecurringModal);
